@@ -1,0 +1,71 @@
+import type { StudyMeta } from '../types';
+
+export const hydrogen: StudyMeta = {
+  id: 'hydrogen',
+  title: 'The hydrogen atom',
+  question: 'What shape is an electron in an atom, and why does hydrogen glow red?',
+  blurb: 'Exact orbitals of hydrogen, their radial structure, and the spectral lines that come from jumps between them.',
+  branches: ['atomic-physics', 'quantum-mechanics', 'molecular-physics', 'astrophysics'],
+  threads: ['light-spectrum', 'superposition'],
+  theme: 'night',
+  compute: 'Analytic',
+  still: true,
+  params: [
+    { id: 'n', kind: 'int', label: 'Principal number n', min: 1, max: 7, default: 4, group: 'Orbital' },
+    { id: 'l', kind: 'int', label: 'Angular momentum l', min: 0, max: 6, default: 2, group: 'Orbital', hint: 'Allowed: 0 ≤ l ≤ n − 1.' },
+    { id: 'm', kind: 'int', label: 'Magnetic number m', min: -6, max: 6, default: 0, group: 'Orbital', hint: 'Allowed: −l ≤ m ≤ l. Real orbitals: m > 0 cos-type, m < 0 sin-type.' },
+    { id: 'gamma', kind: 'number', label: 'Display contrast', min: 0.2, max: 1, step: 0.01, default: 0.45, group: 'Display', hint: 'Brightness = (density/max)^contrast. Display only.' },
+    { id: 'up', kind: 'int', label: 'Transition from n', min: 2, max: 8, default: 3, group: 'Transition' },
+    { id: 'low', kind: 'int', label: 'to n', min: 1, max: 7, default: 2, group: 'Transition' },
+  ],
+  presets: [
+    { id: '4d', label: '4d', values: {} },
+    { id: '1s', label: '1s', values: { n: 1, l: 0, m: 0 } },
+    { id: '2p', label: '2p', values: { n: 2, l: 1, m: 0 } },
+    { id: '3d', label: '3d', values: { n: 3, l: 2, m: 0 } },
+    { id: '4f', label: '4f', values: { n: 4, l: 3, m: 2 } },
+    { id: '6g', label: '6g', values: { n: 6, l: 4, m: 1 } },
+    { id: 'balmer', label: 'Red Balmer line', values: { up: 3, low: 2 } },
+  ],
+  investigations: [
+    {
+      q: 'Why are there dark rings and cones in an orbital?',
+      try: 'Step n from 1 to 5 with l = 0, then raise l at fixed n.',
+      observe: 'Count the dark spherical shells and the dark cones or planes.',
+      meaning: 'There are $n-l-1$ radial nodes and $l$ angular nodes. Nodes are where the amplitude changes sign: the electron is never found exactly there.',
+    },
+    {
+      q: 'Where is the electron most likely to be?',
+      try: 'Compare 1s with 2p using the radial plot.',
+      observe: 'The radial probability $r^2R^2$ peaks at 1 a₀ for 1s, at 4 a₀ for 2p.',
+      meaning: 'For circular orbitals (l = n − 1) the most probable radius is $n^2a_0$, matching the Bohr model, but the probability spreads around it.',
+      preset: '1s',
+    },
+    {
+      q: 'Why does hydrogen glow red?',
+      try: 'Open Red Balmer line.',
+      observe: 'The 3 → 2 transition emits at 656 nm.',
+      meaning: 'Energies are $E_n=-13.6\\,\\text{eV}/n^2$. Only the Balmer series (to n = 2) falls in visible light; its strongest line is red, which colours emission nebulae.',
+      preset: 'balmer',
+    },
+  ],
+  model: {
+    summary: 'The exact bound-state solutions of the Schrödinger equation for one electron and a point proton. The image is a slice through the nucleus of the probability density $|\\psi|^2$, coloured by the sign of the real wavefunction.',
+    equations: [
+      { tex: '\\psi_{nlm}(r,\\theta,\\varphi)=R_{nl}(r)\\,Y_{lm}(\\theta,\\varphi)', label: 'Separation of variables' },
+      { tex: 'R_{nl}(r)\\propto e^{-r/na_0}\\left(\\frac{2r}{na_0}\\right)^lL^{2l+1}_{n-l-1}\\!\\left(\\frac{2r}{na_0}\\right)', label: 'Radial part, generalised Laguerre polynomial' },
+      { tex: 'E_n=-\\frac{13.6\\ \\text{eV}}{n^2},\\qquad \\frac1\\lambda=R_H\\left(\\frac1{n_1^2}-\\frac1{n_2^2}\\right)', label: 'Energy levels and emitted wavelength (vacuum), R_H = 1.0968 × 10⁷ m⁻¹' },
+      { tex: '\\langle r\\rangle=\\frac{a_0}{2}\\left[3n^2-l(l+1)\\right]', label: 'Mean radius' },
+    ],
+    assumptions: ['Non-relativistic; no spin, fine structure, hyperfine structure or Lamb shift (corrections of order 10⁻⁵ to the energies).', 'Wavefunctions use the infinite-mass Bohr radius; wavelengths use the reduced-mass Rydberg constant.'],
+    method: ['Closed-form evaluation of Laguerre and Legendre polynomials by recurrence on a 300 × 300 slice.', 'The slice plane contains the z axis and is turned to the azimuth where the real orbital is largest.'],
+    validation: ['Radial functions are normalised: $\\int R^2r^2dr=1$ within 10⁻⁶ (unit test).', 'Numerical ⟨r⟩ matches the closed form (unit test).', 'Balmer α is 656.47 nm in vacuum (unit test against the NIST value 656.46 nm for the fine-structure-averaged line).'],
+    limits: ['A slice through a 3D distribution; the full shape is rotationally swept for m = 0.', 'The image is probability density, not a picture of a moving particle.'],
+    references: [
+      { text: 'D. J. Griffiths, D. F. Schroeter. Introduction to Quantum Mechanics, 3rd ed., Cambridge University Press (2018), §4.2.' },
+      { text: 'NIST Atomic Spectra Database: hydrogen lines.', url: 'https://physics.nist.gov/PhysRefData/ASD/lines_form.html' },
+      { text: 'NIST Digital Library of Mathematical Functions, §18 (Laguerre) and §14 (Legendre).', url: 'https://dlmf.nist.gov/18' },
+    ],
+  },
+  load: () => import('./View'),
+};

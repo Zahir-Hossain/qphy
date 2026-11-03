@@ -1,0 +1,76 @@
+import type { StudyMeta } from '../types';
+
+export const laser: StudyMeta = {
+  id: 'laser',
+  title: 'Laser dynamics: threshold, spiking and Q-switching',
+  question: 'How does a laser turn on, and how does it make a pulse a million times brighter than its steady beam?',
+  blurb: 'Rate equations for one cavity mode: the threshold, relaxation oscillations as a damped oscillator, and the giant pulse of a Q-switch.',
+  branches: ['laser-physics', 'quantum-optics', 'photonics', 'nonlinear-dynamics'],
+  threads: ['oscillator'],
+  theme: 'night',
+  compute: 'CPU',
+  params: [
+    { id: 'kind', kind: 'choice', label: 'Laser', options: [{ value: 'ndyag', label: 'Nd:YAG rod (τ = 230 µs)' }, { value: 'diode', label: 'Semiconductor diode (τ = 2 ns)' }, { value: 'custom', label: 'Custom' }], default: 'ndyag', group: 'Laser' },
+    { id: 'tau', kind: 'number', label: 'Upper-level lifetime τ', unit: 'µs', min: 0.001, max: 1000, log: true, default: 230, group: 'Laser' },
+    { id: 'tauc', kind: 'number', label: 'Photon lifetime τ_c', unit: 'ns', min: 0.001, max: 1000, log: true, default: 30, group: 'Laser', hint: 'Cavity round-trip time divided by the fraction lost per round trip.' },
+    { id: 'run', kind: 'choice', label: 'Experiment', options: [{ value: 'on', label: 'Switch the pump on' }, { value: 'q', label: 'Q-switch' }, { value: 'step', label: 'Small pump step' }], default: 'on', group: 'Experiment' },
+    { id: 'r', kind: 'number', label: 'Pump rate r (× threshold)', min: 0, max: 10, step: 0.01, default: 2.5, group: 'Experiment' },
+    { id: 'hold', kind: 'number', label: 'Q-switch hold time', unit: 'τ', min: 0.1, max: 5, step: 0.05, default: 1.5, group: 'Experiment', hint: 'The cavity is blocked while the pump builds up inversion, then opened.' },
+    { id: 'beta', kind: 'number', label: 'Spontaneous emission into the mode β', min: 1e-12, max: 1e-4, log: true, default: 1e-8, group: 'Experiment' },
+  ],
+  presets: [
+    { id: 'on', label: 'Turn-on spiking', values: {} },
+    { id: 'below', label: 'Below threshold', values: { r: 0.8 } },
+    { id: 'q', label: 'Q-switched pulse', values: { run: 'q', r: 3, hold: 1.5 } },
+    { id: 'diode', label: 'Diode laser turn-on', values: { kind: 'diode', r: 2, beta: 1e-5 } },
+    { id: 'step', label: 'Ringing after a pump step', values: { run: 'step', r: 3 } },
+  ],
+  investigations: [
+    {
+      q: 'What is special about threshold?',
+      try: 'Compare Below threshold with Turn-on spiking, and look at the output against pump curve.',
+      observe: 'Below r = 1 the mode holds only a trickle of spontaneous photons; above it the output rises linearly as r − 1, and the inversion is clamped at its threshold value.',
+      meaning: 'Gain can only grow until it equals loss. Every extra pump photon above threshold leaves as laser light, which is why lasers are efficient converters once above threshold.',
+      preset: 'below',
+    },
+    {
+      q: 'Why does a laser spike when it turns on?',
+      try: 'Open Turn-on spiking and count the spikes.',
+      observe: 'A train of spikes that decays into a steady beam, at the predicted relaxation-oscillation frequency.',
+      meaning: 'Inversion and photons trade energy like position and velocity in a damped oscillator: $\\omega_R^2=(r-1)/\\tau\\tau_c$, damping rate $r/2\\tau$. The photons overshoot because the inversion keeps rising until they have grown.',
+      preset: 'on',
+    },
+    {
+      q: 'How does a Q-switch make a giant pulse?',
+      try: 'Open Q-switched pulse and compare the pulse peak with the steady photon number.',
+      observe: 'With the cavity blocked, inversion climbs far above threshold; when it opens, the stored energy leaves in a pulse tens of photon lifetimes long.',
+      meaning: 'The peak photon number is $\\kappa(n_i-1-\\ln n_i)$ with $\\kappa=\\tau/\\tau_c$, thousands of times the steady value. Energy is stored in atoms for microseconds and released in nanoseconds.',
+      preset: 'q',
+    },
+  ],
+  model: {
+    summary: 'One cavity mode of a four-level laser. The lower laser level empties instantly, so the gain depends only on the inversion N. Photons in the mode are created by stimulated emission and a small fraction β of spontaneous emission, and leave through the mirrors with lifetime τ_c. The equations are written in units where the threshold inversion is 1 and time is measured in τ.',
+    equations: [
+      { tex: '\\frac{dn}{ds}=r-n-n\\Phi,\\qquad \\frac{d\\Phi}{ds}=\\kappa\\,(n-g)\\,\\Phi+\\kappa\\beta n', label: 'Rate equations, s = t/τ, κ = τ/τ_c' },
+      { tex: 'n=\\frac{N}{N_\\text{th}},\\qquad \\Phi=B\\tau q,\\qquad r=\\frac{R_p\\tau}{N_\\text{th}},\\qquad N_\\text{th}=\\frac{1}{V_aB\\tau_c}', label: 'Normalised inversion, photon number and pump' },
+      { tex: '\\omega_R^2=\\frac{\\kappa(r-1)}{\\tau^2}-\\frac{r^2}{4\\tau^2}', label: 'Relaxation oscillation (linearised about the steady state)' },
+      { tex: '\\Phi_\\text{max}=\\kappa\\,(n_i-1-\\ln n_i),\\qquad n_i-n_f=\\ln\\frac{n_i}{n_f}', label: 'Giant pulse from initial inversion n_i (Wagner and Lengyel 1963)' },
+    ],
+    symbols: [['g', 'cavity loss relative to its open value; the Q-switch sets g ≫ 1 while blocked'], ['B', 'stimulated emission coefficient'], ['V_a', 'mode volume'], ['R_p', 'pump rate per unit volume']],
+    assumptions: ['A single cavity mode, homogeneous gain, an ideal four-level system with an empty lower level.', 'The Q-switch opens instantly.', 'For the diode preset these are the simplest semiconductor rate equations: gain linear in carrier density, no gain compression, no transparency offset.'],
+    method: ['Adaptive Dormand–Prince 5(4) integration in the variables (n, ln Φ), since Φ spans more than twenty decades; relative tolerance 10⁻⁹.', 'While the cavity is blocked the photon equation is stiff; there Φ follows the inversion adiabatically, Φ = βn/(g − n), and n relaxes as r − (r − n₀)e^{−s}, exact to order β/g.'],
+    validation: [
+      'Settles to the exact steady state (including spontaneous emission) to 10⁻⁶, below and above threshold (unit test).',
+      'Measured relaxation-oscillation frequency after a small kick agrees with the linearised formula within 1 % (unit test).',
+      'Q-switched peak photon number and extraction efficiency agree with Wagner and Lengyel within 2 % (unit test).',
+    ],
+    limits: ['No spatial hole burning, no multimode behaviour, no thermal lensing.', 'Photon number is shown in units of the saturation number 1/(Bτ), not in watts; converting needs the mode volume and mirror transmission.', 'Real Nd:YAG lasers show weaker spiking than this model because of their pump and mode structure.'],
+    references: [
+      { text: 'A. E. Siegman. Lasers, ch. 24–26. University Science Books (1986).' },
+      { text: 'H. Statz and G. deMars (1960). Transients and oscillation pulses in masers. In Quantum Electronics, ed. C. H. Townes, 530–537. Columbia University Press.' },
+      { text: 'W. G. Wagner and B. A. Lengyel (1963). Evolution of the giant pulse in a laser. J. Appl. Phys. 34, 2040–2046.' },
+      { text: 'O. Svelto. Principles of Lasers, 5th ed., ch. 7 and 8. Springer (2010).' },
+    ],
+  },
+  load: () => import('./View'),
+};

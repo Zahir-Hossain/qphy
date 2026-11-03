@@ -1,0 +1,75 @@
+import type { StudyMeta } from '../types';
+
+export const drum: StudyMeta = {
+  id: 'drum',
+  title: 'The vibrating drum',
+  question: 'Why does a drum not sound like a note, when a guitar string does?',
+  blurb: 'An ideal circular membrane: Bessel modes, nodal circles and diameters, a mallet strike decomposed into modes, and the sound it makes.',
+  branches: ['acoustics', 'continuum-mechanics', 'mathematical-physics', 'classical-mechanics'],
+  threads: ['superposition', 'oscillator'],
+  theme: 'night',
+  compute: 'Analytic',
+  params: [
+    { id: 'show', kind: 'choice', label: 'Show', options: [{ value: 'strike', label: 'A mallet strike' }, { value: 'single', label: 'One normal mode' }], default: 'strike', group: 'Membrane' },
+    { id: 'm', kind: 'int', label: 'Nodal diameters m', min: 0, max: 6, default: 1, group: 'Membrane' },
+    { id: 'n', kind: 'int', label: 'Nodal circles n (counting the rim)', min: 1, max: 4, default: 1, group: 'Membrane' },
+    { id: 'w', kind: 'number', label: 'Mallet width', unit: 'a', min: 0.03, max: 0.3, step: 0.005, default: 0.08, group: 'Strike', hint: 'Width of the Gaussian velocity profile given by the mallet, in units of the drum radius a.' },
+    { id: 'f01', kind: 'number', label: 'Fundamental f₀₁', unit: 'Hz', min: 40, max: 400, step: 1, default: 110, group: 'Sound', hint: 'Sets the wave speed: f₀₁ = 2.405 c / 2πa.' },
+    { id: 'tau', kind: 'number', label: 'Decay time of the fundamental', unit: 's', min: 0.1, max: 4, step: 0.05, default: 1.2, group: 'Sound', hint: 'Phenomenological: mode k decays with rate (ω_k/ω₀₁)/τ.' },
+    { id: 'slow', kind: 'number', label: 'Slow motion', unit: '×', min: 20, max: 2000, log: true, default: 300, group: 'Display' },
+    { id: 'hit', kind: 'data', default: [0.55, 0.4] },
+  ],
+  presets: [
+    { id: 'edge', label: 'Strike near the edge', values: { hit: [0.75, 0.3] } },
+    { id: 'centre', label: 'Strike at the centre', values: { hit: [0, 0], w: 0.12 } },
+    { id: 'm11', label: 'Mode (1, 1)', values: { show: 'single', m: 1, n: 1 } },
+    { id: 'm02', label: 'Mode (0, 2)', values: { show: 'single', m: 0, n: 2 } },
+    { id: 'm32', label: 'Mode (3, 2)', values: { show: 'single', m: 3, n: 2 } },
+  ],
+  investigations: [
+    {
+      q: 'Why does a drum sound less like a pitch than a string?',
+      try: 'Strike the drum and look at the mode spectrum.',
+      observe: 'The overtones sit at 1.59, 2.14, 2.30, 2.65 … times the fundamental, not at 2, 3, 4.',
+      meaning: 'A string’s modes are evenly spaced, so they add up to a periodic wave the ear hears as one pitch. The membrane’s frequencies are set by zeros of Bessel functions, which are not in whole-number ratios.',
+      preset: 'edge',
+    },
+    {
+      q: 'Why do timpanists strike a quarter of the way in, not at the centre?',
+      try: 'Compare Strike at the centre with Strike near the edge, and listen.',
+      observe: 'A central strike excites only the axisymmetric modes (0, n); an off-centre strike feeds the (m, 1) family.',
+      meaning: 'The axisymmetric modes are the most inharmonic and, on a real kettledrum, radiate and decay fastest. Air loading in a real timpani pulls the (1,1), (2,1), (3,1), (4,1) modes close to 2 : 3 : 4 : 5, which gives it a pitch. This model is a membrane in vacuum, so it shows the bare ratios.',
+      preset: 'centre',
+    },
+    {
+      q: 'Where does a mode stay still?',
+      try: 'Open Mode (3, 2).',
+      observe: 'Three nodal diameters and one inner nodal circle at r = j₃₁/j₃₂ of the radius.',
+      meaning: 'Sand sprinkled on a vibrating membrane collects on exactly these lines, as in Chladni’s plate experiments.',
+      preset: 'm32',
+    },
+  ],
+  model: {
+    summary: 'A uniform membrane of radius a, stretched with tension T and areal density σ, clamped at the rim, with small transverse displacement u. The motion is an exact sum of normal modes. A mallet gives an initial velocity profile; its projection onto the modes sets each mode’s amplitude.',
+    equations: [
+      { tex: '\\frac{\\partial^2u}{\\partial t^2}=c^2\\nabla^2u,\\qquad c=\\sqrt{T/\\sigma},\\qquad u(a,\\theta,t)=0', label: 'Wave equation with a clamped rim' },
+      { tex: '\\phi_{mn}(r,\\theta)=J_m\\!\\left(j_{mn}\\tfrac{r}{a}\\right)\\{\\cos m\\theta,\\ \\sin m\\theta\\},\\qquad \\omega_{mn}=\\frac{c\\,j_{mn}}{a}', label: 'Normal modes; j_mn is the n-th zero of J_m' },
+      { tex: 'u=\\sum_k b_k\\,\\phi_k\\,e^{-\\gamma_kt}\\sin\\omega_kt,\\qquad b_k=\\frac{\\langle v_0,\\phi_k\\rangle}{\\omega_k\\langle\\phi_k,\\phi_k\\rangle}', label: 'Response to an initial velocity v₀' },
+      { tex: '\\int_0^a J_m(j_{mn}r/a)^2\\,r\\,dr=\\tfrac{a^2}{2}J_{m+1}(j_{mn})^2', label: 'Mode normalisation' },
+    ],
+    assumptions: ['Small amplitude, uniform tension, no bending stiffness.', 'No air loading or radiation: the membrane is in vacuum.', 'Damping is phenomenological: γ_k = (ω_k/ω₀₁)/τ; real drums have mode-dependent radiation damping.'],
+    method: ['Bessel functions by the trapezoidal rule on Bessel’s integral (exponentially convergent); zeros by bracketing and bisection.', '97 modes, m ≤ 8 and n ≤ 6 (sine and cosine for m ≥ 1).', 'Projections by Gauss–Legendre quadrature in r (48 nodes) and the trapezoidal rule in θ (72 nodes).', 'Sound: the displacement at a pickup point, synthesised at 44.1 kHz from the same mode sum.'],
+    validation: [
+      'J_m(x) agrees with mpmath at 30 digits to 10⁻¹³, and the zeros j_mn to 10⁻¹² (unit tests).',
+      'Mode shapes are orthogonal on the quadrature grid to 10⁻¹⁰, with norms matching the closed form (unit test).',
+      'A central strike excites no m ≥ 1 mode (to 10⁻¹²); the 97 modes rebuild an off-centre mallet profile with under 1 % of its energy left over (unit test).',
+    ],
+    limits: ['Modes above m = 8 or n = 6 are left out, so very narrow mallets are smoothed.', 'Real drumheads are not ideal membranes; their frequencies shift with air loading and head stiffness.', 'Displacement is exaggerated for display; the scale is set by the largest amplitude.'],
+    references: [
+      { text: 'Lord Rayleigh. The Theory of Sound, Vol. 1, §200–§207. Macmillan (1894).' },
+      { text: 'N. H. Fletcher and T. D. Rossing. The Physics of Musical Instruments, 2nd ed., ch. 3 and 18. Springer (1998).' },
+      { text: 'NIST Digital Library of Mathematical Functions, §10.9 (Bessel’s integral) and §10.21 (zeros).', url: 'https://dlmf.nist.gov/10' },
+    ],
+  },
+  load: () => import('./View'),
+};

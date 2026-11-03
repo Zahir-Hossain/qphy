@@ -1,0 +1,71 @@
+import type { StudyMeta } from '../types';
+
+export const charged: StudyMeta = {
+  id: 'charged-particle',
+  title: 'Charged particles in fields',
+  question: 'How do magnetic fields trap and steer charged particles?',
+  blurb: 'Gyration, helices, E×B drift and a magnetic bottle, computed with the Boris method in three dimensions.',
+  branches: ['plasma-physics', 'electromagnetism', 'space-physics', 'accelerator-physics'],
+  threads: ['conservation', 'fields'],
+  theme: 'night',
+  compute: 'CPU',
+  params: [
+    { id: 'config', kind: 'choice', label: 'Field', options: [{ value: 'uniform', label: 'Uniform B' }, { value: 'crossed', label: 'Crossed E and B' }, { value: 'gradient', label: 'Gradient in B' }, { value: 'mirror', label: 'Magnetic bottle' }], default: 'uniform', group: 'Field' },
+    { id: 'B', kind: 'number', label: 'Field strength B₀', unit: 'T', min: 0.01, max: 2, log: true, default: 0.2, group: 'Field' },
+    { id: 'E', kind: 'number', label: 'Electric field E (along y)', unit: 'kV/m', min: -200, max: 200, step: 1, default: 40, group: 'Field' },
+    { id: 'particle', kind: 'choice', label: 'Particle', options: [{ value: 'proton', label: 'Proton' }, { value: 'electron', label: 'Electron' }, { value: 'alpha', label: 'Alpha' }], default: 'proton', group: 'Particle' },
+    { id: 'speed', kind: 'number', label: 'Speed', unit: 'km/s', min: 1, max: 3000, log: true, default: 300, group: 'Particle', hint: 'Electrons are scaled to 1/40 of this so their orbit stays visible (and below 2 % of c at most settings).' },
+    { id: 'pitch', kind: 'number', label: 'Pitch angle to B', unit: '°', min: 0, max: 180, step: 1, default: 70, group: 'Particle' },
+    { id: 'trail', kind: 'number', label: 'Trail', unit: 'gyro-periods', min: 2, max: 200, log: true, default: 30, group: 'Display' },
+  ],
+  presets: [
+    { id: 'helix', label: 'Helix', values: {} },
+    { id: 'circle', label: 'Pure gyration', values: { pitch: 90 } },
+    { id: 'exb', label: 'E×B drift', values: { config: 'crossed', pitch: 90 } },
+    { id: 'grad', label: '∇B drift', values: { config: 'gradient', pitch: 90 } },
+    { id: 'bottle', label: 'Magnetic bottle', values: { config: 'mirror', pitch: 50, trail: 120 } },
+    { id: 'leak', label: 'Bottle leak', values: { config: 'mirror', pitch: 20, trail: 120 } },
+  ],
+  investigations: [
+    {
+      q: 'Does a magnetic field change a particle’s speed?',
+      try: 'Use Pure gyration and watch the kinetic energy readout.',
+      observe: 'Kinetic energy stays constant to rounding error while the direction keeps turning.',
+      meaning: 'The magnetic force $q\\mathbf v\\times\\mathbf B$ is always perpendicular to $\\mathbf v$, so it does no work. The Boris method preserves this exactly.',
+      preset: 'circle',
+    },
+    {
+      q: 'Why do crossed fields push everything the same way?',
+      try: 'Open E×B drift, then switch the particle between proton and electron.',
+      observe: 'Both drift in the same direction at the same speed, though they gyrate in opposite senses.',
+      meaning: 'The guiding centre moves at $\\mathbf v_E=\\mathbf E\\times\\mathbf B/B^2$, independent of charge and mass. This drift is why plasmas in crossed fields move as a whole.',
+      preset: 'exb',
+    },
+    {
+      q: 'How does a magnetic bottle trap a particle?',
+      try: 'Compare Magnetic bottle with Bottle leak.',
+      observe: 'At a large pitch angle the particle bounces between the strong-field ends; at a small one it escapes.',
+      meaning: 'The magnetic moment $\\mu=mv_\\perp^2/2B$ is nearly conserved, so $v_\\perp$ grows as B rises until $v_\\parallel$ reaches zero. Particles with $\\sin^2\\alpha<B_0/B_\\text{max}$ lie in the loss cone. Earth’s radiation belts work like this.',
+      preset: 'bottle',
+    },
+  ],
+  model: {
+    summary: 'A single non-relativistic charged particle moving in prescribed static electric and magnetic fields. Motion is fully three-dimensional; drag the stage to turn the view.',
+    equations: [
+      { tex: 'm\\frac{d\\mathbf v}{dt}=q(\\mathbf E+\\mathbf v\\times\\mathbf B)', label: 'Lorentz force' },
+      { tex: 'r_L=\\frac{mv_\\perp}{|q|B},\\qquad T_c=\\frac{2\\pi m}{|q|B}', label: 'Larmor radius and gyro-period' },
+      { tex: '\\mathbf v_E=\\frac{\\mathbf E\\times\\mathbf B}{B^2},\\qquad \\mathbf v_{\\nabla B}=\\frac{mv_\\perp^2}{2qB^3}\\,\\mathbf B\\times\\nabla B', label: 'Guiding-centre drifts' },
+      { tex: 'B_z=B_0\\left(1+\\frac{z^2}{L^2}\\right),\\quad B_r=-\\frac r2\\frac{\\partial B_z}{\\partial z}', label: 'Magnetic bottle with ∇·B = 0 (paraxial)' },
+    ],
+    assumptions: ['Speeds well below c; no radiation reaction.', 'Fields are fixed and unaffected by the particle.', 'Bottle field is the paraxial expansion, valid near the axis.'],
+    method: ['Boris leapfrog with 200 steps per gyro-period at B₀.', 'Measured gyroradius: half the extent of the orbit across B over the last gyro-period; measured drift: guiding-centre displacement over whole periods.'],
+    validation: ['Pure B: kinetic energy constant to 10⁻¹² relative over 10⁴ steps (unit test).', 'Larmor radius and period agree with $mv_\\perp/qB$ and $2\\pi m/qB$ within 0.1 % (unit test).', 'E×B drift speed equals E/B within 0.5 % (unit test).', 'Magnetic bottle: magnetic moment varies by less than 2 % over a bounce (unit test).'],
+    limits: ['No collisions, no collective plasma effects: this is single-particle motion.', 'Electron speeds are scaled down so that orbits remain visible on the same stage.'],
+    references: [
+      { text: 'J. P. Boris (1970). Relativistic plasma simulation: optimization of a hybrid code. Proc. 4th Conf. Numerical Simulation of Plasmas, 3–67.' },
+      { text: 'H. Qin et al. (2013). Why is Boris algorithm so good? Phys. Plasmas 20, 084503.', url: 'https://doi.org/10.1063/1.4818428' },
+      { text: 'F. F. Chen. Introduction to Plasma Physics and Controlled Fusion, 3rd ed., Springer (2016), ch. 2.' },
+    ],
+  },
+  load: () => import('./View'),
+};

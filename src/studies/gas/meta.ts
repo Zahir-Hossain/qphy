@@ -1,0 +1,87 @@
+import type { StudyMeta } from '../types';
+
+export const gas: StudyMeta = {
+  id: 'gas',
+  title: 'Molecules: gas, liquid, crystal',
+  question: 'What is temperature, at the level of molecules?',
+  blurb: 'Lennard-Jones molecular dynamics: speeds, pressure, diffusion and freezing, from Newton’s laws alone.',
+  branches: ['statistical-mechanics', 'thermodynamics', 'condensed-matter', 'soft-matter', 'chemical-physics'],
+  threads: ['entropy', 'conservation', 'diffusion', 'phase-transitions'],
+  theme: 'night',
+  compute: 'CPU',
+  params: [
+    { id: 'N', kind: 'int', label: 'Molecules N', min: 50, max: 900, default: 400, group: 'System' },
+    { id: 'rho', kind: 'number', label: 'Density ρ', unit: 'σ⁻²', min: 0.05, max: 0.9, step: 0.01, default: 0.32, group: 'System' },
+    { id: 'T', kind: 'number', label: 'Target temperature', unit: 'ε/k_B', min: 0.05, max: 4, step: 0.01, default: 0.42, group: 'System' },
+    { id: 'thermo', kind: 'choice', label: 'Ensemble', options: [{ value: 'nvt', label: 'Thermostat on' }, { value: 'nve', label: 'Isolated (NVE)' }], default: 'nvt', group: 'System', hint: 'Isolated: total energy must stay constant; that is the integrator check.' },
+    { id: 'start', kind: 'choice', label: 'Start', options: [{ value: 'fluid', label: 'Disordered' }, { value: 'crystal', label: 'Crystal' }], default: 'fluid', group: 'System' },
+    { id: 'colour', kind: 'choice', label: 'Colour by', options: [{ value: 'speed', label: 'Speed' }, { value: 'tag', label: 'Tagged molecules' }], default: 'speed', group: 'Display' },
+  ],
+  presets: [
+    { id: 'coexist', label: 'Condensing vapour', values: {} },
+    { id: 'gas', label: 'Hot gas', values: { rho: 0.12, T: 2.2, N: 300 } },
+    { id: 'liquid', label: 'Dense liquid', values: { rho: 0.72, T: 1.0, N: 500 } },
+    { id: 'crystal', label: 'Crystal', values: { rho: 0.85, T: 0.15, N: 400, start: 'crystal' } },
+    { id: 'melt', label: 'Melting', values: { rho: 0.85, T: 0.75, N: 400, start: 'crystal' } },
+    { id: 'nve', label: 'Isolated system', values: { rho: 0.4, T: 1.2, thermo: 'nve' } },
+  ],
+  investigations: [
+    {
+      q: 'Is temperature just average speed?',
+      try: 'Open Hot gas and compare the measured speed histogram with the dashed curve.',
+      observe: 'Speeds spread over a wide range, yet the histogram settles onto the Maxwell–Boltzmann shape for the measured temperature.',
+      meaning: 'Temperature fixes the distribution, not one speed: in 2D, $f(v)=\\frac{mv}{k_BT}e^{-mv^2/2k_BT}$ and $\\langle\\tfrac12mv^2\\rangle=k_BT$.',
+      preset: 'gas',
+    },
+    {
+      q: 'What happens when molecules attract?',
+      try: 'Run Condensing vapour.',
+      observe: 'Molecules gather into dense clusters surrounded by sparse vapour, and the clusters slowly merge.',
+      meaning: 'Below the critical temperature (about 0.46 ε/k_B for this truncated 2D potential), attraction wins over thermal motion at intermediate densities and the system separates into a dense and a dilute phase. Near this temperature the dense phase may be liquid or solid.',
+      preset: 'coexist',
+    },
+    {
+      q: 'How fast does a molecule wander?',
+      try: 'Colour by Tagged molecules in Dense liquid, then compare with Hot gas.',
+      observe: 'Mean-square displacement grows linearly in time. Read the diffusion constant.',
+      meaning: 'Random collisions make each molecule a random walker: $\\langle r^2\\rangle\\approx4Dt$ in 2D. In the crystal, $D\\approx0$.',
+      preset: 'liquid',
+    },
+    {
+      q: 'Is energy really conserved?',
+      try: 'Open Isolated system.',
+      observe: 'Kinetic and potential energy trade places constantly; their sum stays flat to a small fraction of a percent.',
+      meaning: 'With no thermostat, the system is a closed mechanical system. Velocity Verlet keeps the energy error bounded.',
+      preset: 'nve',
+    },
+  ],
+  model: {
+    summary: 'Classical point molecules interacting pairwise through the Lennard-Jones potential, in a periodic two-dimensional box. Everything is in reduced units: lengths in σ, energies in ε, masses in m, time in τ = σ√(m/ε). For argon, σ ≈ 0.34 nm, ε/k_B ≈ 120 K and τ ≈ 2.2 ps.',
+    equations: [
+      { tex: 'U(r)=4\\varepsilon\\left[\\left(\\frac\\sigma r\\right)^{12}-\\left(\\frac\\sigma r\\right)^6\\right]-U(r_c),\\quad r<r_c=2.5\\sigma', label: 'Truncated, shifted Lennard-Jones pair potential' },
+      { tex: 'k_BT=\\frac{1}{N-1}\\sum_i\\tfrac12m v_i^2', label: 'Kinetic temperature in 2D (two degrees of freedom per molecule, momentum removed)' },
+      { tex: 'P=\\frac{1}{A}\\Big(Nk_BT+\\tfrac12\\sum_{i<j}\\mathbf r_{ij}\\cdot\\mathbf F_{ij}\\Big)', label: 'Virial pressure' },
+      { tex: '\\langle|\\mathbf r(t)-\\mathbf r(0)|^2\\rangle\\simeq4Dt', label: 'Diffusion constant from the mean-square displacement' },
+    ],
+    assumptions: ['Classical mechanics (no quantum effects; fine for argon above about 30 K).', 'Pairwise additive forces; no three-body terms.', 'Two dimensions: the thermodynamics of 2D matter differs in detail from 3D (for example melting).'],
+    method: [
+      'Velocity Verlet with Δt = 0.004 τ; linked cells of side ≥ r_c.',
+      'Thermostat on: Berendsen weak coupling with relaxation time 0.5 τ. It sets the temperature but does not generate an exact canonical ensemble.',
+      'Mean-square displacement uses unwrapped coordinates since the last reset or change.',
+    ],
+    validation: [
+      'Isolated system: total energy stays within 0.1 % of the kinetic energy over 10⁴ steps (unit test).',
+      'Measured speed distribution of a dilute hot gas agrees with 2D Maxwell–Boltzmann within statistical error (unit test, chi-square).',
+      'Total momentum stays zero to rounding error (unit test).',
+      'Dilute gas pressure approaches the ideal-gas value ρk_BT (unit test).',
+    ],
+    limits: ['A few hundred molecules: phase boundaries are blurred by finite size, and boundaries between phases fluctuate strongly.', 'The thermostat rescales all velocities together, which slightly distorts dynamics such as diffusion.'],
+    references: [
+      { text: 'M. P. Allen, D. J. Tildesley. Computer Simulation of Liquids, 2nd ed., Oxford University Press (2017).' },
+      { text: 'D. Frenkel, B. Smit. Understanding Molecular Simulation, 2nd ed., Academic Press (2002).' },
+      { text: 'H. J. C. Berendsen et al. (1984). Molecular dynamics with coupling to an external bath. J. Chem. Phys. 81, 3684–3690.', url: 'https://doi.org/10.1063/1.448118' },
+      { text: 'L. Verlet (1967). Computer “experiments” on classical fluids. Phys. Rev. 159, 98–103.', url: 'https://doi.org/10.1103/PhysRev.159.98' },
+    ],
+  },
+  load: () => import('./View'),
+};
