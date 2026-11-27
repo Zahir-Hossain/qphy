@@ -90,49 +90,55 @@ export default function ResonanceView({ p, meta }: ViewProps) {
     const col = themeColors(cv.current!);
     g.clearRect(0, 0, box.w, box.h);
     const wide = box.w > 700;
+    // Every length below was a fixed pixel count, so on a large stage the
+    // apparatus sat as a small sketch in a wide empty field: measured at 1.1 %
+    // of the stage carrying any ink, the emptiest of the thirty studies.
+    // Lengths are now in units of u, which grows with the stage and stops at
+    // 2.2 so the spring does not turn into a cartoon on a very large screen.
+    const u = Math.max(1, Math.min(2.2, Math.min(box.w / 620, box.h / 360)));
     const mid = wide ? box.w * 0.62 : box.w;
     const cy = wide ? box.h * 0.5 : box.h * 0.35;
-    const x0 = 60, eq = (x0 + mid) / 2 - 20;
-    const pxPerM = (mid - 60 - eq - 40) / xScale;
+    const x0 = 60 * u, eq = (x0 + mid) / 2 - 20 * u;
+    const pxPerM = (mid - 60 * u - eq - 40 * u) / xScale;
     const s = st.current;
     const X = eq + Math.max(-1.3, Math.min(1.3, s.x / xScale)) * xScale * pxPerM;
     // wall
-    g.fillStyle = col.ink2; g.fillRect(x0 - 10, cy - 60, 6, 120);
-    g.strokeStyle = col.ink3; for (let k = 0; k < 8; k++) { g.beginPath(); g.moveTo(x0 - 10, cy - 60 + k * 15); g.lineTo(x0 - 20, cy - 50 + k * 15); g.stroke(); }
+    g.fillStyle = col.ink2; g.fillRect(x0 - 10 * u, cy - 60 * u, 6 * u, 120 * u);
+    g.strokeStyle = col.ink3; g.lineWidth = u; for (let k = 0; k < 8; k++) { g.beginPath(); g.moveTo(x0 - 10 * u, cy + (-60 + k * 15) * u); g.lineTo(x0 - 20 * u, cy + (-50 + k * 15) * u); g.stroke(); }
     // spring
-    const sx0 = x0 - 4, sx1 = X - 28, coils = 14, amp = 13;
-    g.strokeStyle = col.ink; g.lineWidth = 1.6; g.beginPath(); g.moveTo(sx0, cy);
-    for (let k = 1; k <= coils * 2; k++) { const t = k / (coils * 2); g.lineTo(sx0 + 12 + t * (sx1 - sx0 - 24), cy + (k % 2 ? -amp : amp)); }
+    const sx0 = x0 - 4 * u, sx1 = X - 28 * u, coils = 14, amp = 13 * u;
+    g.strokeStyle = col.ink; g.lineWidth = 1.6 * u; g.beginPath(); g.moveTo(sx0, cy);
+    for (let k = 1; k <= coils * 2; k++) { const t = k / (coils * 2); g.lineTo(sx0 + 12 * u + t * (sx1 - sx0 - 24 * u), cy + (k % 2 ? -amp : amp)); }
     g.lineTo(sx1, cy); g.stroke();
     // mass
-    g.fillStyle = col.ink; g.fillRect(X - 28, cy - 28, 56, 56);
-    g.fillStyle = col.ground; g.font = `12px ${col.ui}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = col.ink; g.fillRect(X - 28 * u, cy - 28 * u, 56 * u, 56 * u);
+    g.fillStyle = col.ground; g.font = `${(12 * u).toFixed(1)}px ${col.ui}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(`${fix(p.m, 2)} kg`, X, cy);
     // force arrow (drive)
     const o = osc();
     const F = p.F0 * Math.cos(o.w * s.t);
-    if (p.F0 > 0) { g.strokeStyle = col.sodium; g.fillStyle = col.sodium; g.lineWidth = 2.5; arrow(g, X, cy - 44, X + F * 40, cy - 44, 8); g.fillText('F(t)', X, cy - 60); }
+    if (p.F0 > 0) { g.strokeStyle = col.sodium; g.fillStyle = col.sodium; g.lineWidth = 2.5 * u; arrow(g, X, cy - 44 * u, X + F * 40 * u, cy - 44 * u, 8 * u); g.fillText('F(t)', X, cy - 64 * u); }
     // ruler
-    const ry = cy + 56;
-    g.strokeStyle = col.ink3; g.lineWidth = 1; g.fillStyle = col.ink3; g.font = `11px ${col.ui}`;
+    const ry = cy + 56 * u;
+    g.strokeStyle = col.ink3; g.lineWidth = u; g.fillStyle = col.ink3; g.font = `${(11 * u).toFixed(1)}px ${col.ui}`;
     g.beginPath(); g.moveTo(eq - xScale * pxPerM, ry); g.lineTo(eq + xScale * pxPerM, ry); g.stroke();
-    for (const t of [-1, -0.5, 0, 0.5, 1]) { const XX = eq + t * xScale * pxPerM; g.beginPath(); g.moveTo(XX, ry - 4); g.lineTo(XX, ry + 4); g.stroke(); g.fillText(fix(t * xScale, xScale < 0.1 ? 3 : 2), XX, ry + 14); }
-    if (!col.quiet) g.fillText(`displacement x (m), ${p.scale === 'fixed' ? 'fixed scale' : 'scaled to the motion'}`, eq, ry + 30);
-    g.strokeStyle = col.cobalt; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(eq, cy - 70); g.lineTo(eq, ry); g.stroke(); g.setLineDash([]);
-    if (Math.abs(s.x) > xScale * 1.3) { g.fillStyle = col.warn; if (!col.quiet) g.fillText('motion exceeds the stage scale', eq, cy - 82); }
+    for (const t of [-1, -0.5, 0, 0.5, 1]) { const XX = eq + t * xScale * pxPerM; g.beginPath(); g.moveTo(XX, ry - 4 * u); g.lineTo(XX, ry + 4 * u); g.stroke(); g.fillText(fix(t * xScale, xScale < 0.1 ? 3 : 2), XX, ry + 15 * u); }
+    if (!col.quiet) g.fillText(`displacement x (m), ${p.scale === 'fixed' ? 'fixed scale' : 'scaled to the motion'}`, eq, ry + 32 * u);
+    g.strokeStyle = col.cobalt; g.lineWidth = u; g.setLineDash([3 * u, 3 * u]); g.beginPath(); g.moveTo(eq, cy - 70 * u); g.lineTo(eq, ry); g.stroke(); g.setLineDash([]);
+    if (Math.abs(s.x) > xScale * 1.3) { g.fillStyle = col.warn; if (!col.quiet) g.fillText('motion exceeds the stage scale', eq, cy - 86 * u); }
     // phasor diagram
-    const pcx = wide ? mid + (box.w - mid) / 2 : box.w / 2, pcy = wide ? cy : box.h * 0.78, R = Math.min(wide ? (box.w - mid) / 2 - 30 : 80, 110);
-    g.strokeStyle = col.rule; g.beginPath(); g.arc(pcx, pcy, R, 0, Math.PI * 2); g.stroke();
-    g.beginPath(); g.moveTo(pcx - R - 8, pcy); g.lineTo(pcx + R + 8, pcy); g.moveTo(pcx, pcy - R - 8); g.lineTo(pcx, pcy + R + 8); g.stroke();
+    const pcx = wide ? mid + (box.w - mid) / 2 : box.w / 2, pcy = wide ? cy : box.h * 0.78, R = Math.min(wide ? (box.w - mid) / 2 - 30 * u : 80 * u, 110 * u);
+    g.strokeStyle = col.rule; g.lineWidth = u; g.beginPath(); g.arc(pcx, pcy, R, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.moveTo(pcx - R - 8 * u, pcy); g.lineTo(pcx + R + 8 * u, pcy); g.moveTo(pcx, pcy - R - 8 * u); g.lineTo(pcx, pcy + R + 8 * u); g.stroke();
     const ph = o.w * s.t;
-    g.lineWidth = 2.2; g.strokeStyle = col.sodium; g.fillStyle = col.sodium;
-    arrow(g, pcx, pcy, pcx + R * Math.cos(ph), pcy - R * Math.sin(ph), 8);
+    g.lineWidth = 2.2 * u; g.strokeStyle = col.sodium; g.fillStyle = col.sodium;
+    arrow(g, pcx, pcy, pcx + R * Math.cos(ph), pcy - R * Math.sin(ph), 8 * u);
     // measured response phasor from the instantaneous state (x, v/ω) — exact in steady state
     const ax = s.x / Math.max(ss.A, 1e-9), ay = -s.v / o.w / Math.max(ss.A, 1e-9);
     g.strokeStyle = col.cobalt; g.fillStyle = col.cobalt;
-    arrow(g, pcx, pcy, pcx + R * 0.8 * Math.max(-1.5, Math.min(1.5, ax)), pcy - R * 0.8 * Math.max(-1.5, Math.min(1.5, ay)), 8);
-    g.fillStyle = col.ink2; g.textAlign = 'center'; if (!col.quiet) g.fillText('phasors: drive (amber), response (blue)', pcx, pcy + R + 22);
-    if (!col.quiet) g.fillText(`steady-state lag δ = ${fix((ss.delta * 180) / Math.PI, 1)}°`, pcx, pcy + R + 38);
+    arrow(g, pcx, pcy, pcx + R * 0.8 * Math.max(-1.5, Math.min(1.5, ax)), pcy - R * 0.8 * Math.max(-1.5, Math.min(1.5, ay)), 8 * u);
+    g.fillStyle = col.ink2; g.textAlign = 'center'; if (!col.quiet) g.fillText('phasors: drive (amber), response (blue)', pcx, pcy + R + 24 * u);
+    if (!col.quiet) g.fillText(`steady-state lag δ = ${fix((ss.delta * 180) / Math.PI, 1)}°`, pcx, pcy + R + 41 * u);
   }
 
   const curve = useMemo(() => {
