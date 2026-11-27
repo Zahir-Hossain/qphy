@@ -3,7 +3,7 @@ import type { ViewProps } from '../types';
 import { Schrodinger1D, ALPHA, packetTransfer, type Seg } from '../../engines/quantum1d';
 import { MAPS } from '../../lib/color';
 import { useBox, sizeCanvas } from '../../ui/bits';
-import { StudyLayout } from '../../ui/StudyLayout';
+import { StudyLayout, useStudy } from '../../ui/StudyLayout';
 import { Readouts } from '../../ui/controls';
 import { useSim, useOnReset, useTicker, useExport } from '../../ui/run';
 import { themeColors } from '../../ui/stage';
@@ -27,6 +27,7 @@ function segments(p: any): { segs: Seg[]; Vright: number; region: [number, numbe
 export default function WavepacketView({ p, meta }: ViewProps) {
   const [boxRef, box] = useBox<HTMLDivElement>();
   const cv = useRef<HTMLCanvasElement>(null);
+  const watching = useStudy().mode === 'watch';
   const sim = useRef<Schrodinger1D>(new Schrodinger1D(N, LEN, DT));
   const hist = useRef(new Trace(3000, 4)); // P_R, P_in, P_T, error
   useTicker(6);
@@ -69,6 +70,14 @@ export default function WavepacketView({ p, meta }: ViewProps) {
       const PR = s.prob(0, a) + s.absorbed.left, PT = s.prob(b, LEN + 1) + s.absorbed.right, Pin = s.prob(a, b);
       const err = 1 - (s.norm() + s.absorbed.left + s.absorbed.right);
       hist.current.push(s.t, PR, Pin, PT, err);
+      // With absorbing edges the packet eventually leaves the grid entirely and
+      // the stage is left empty, which is the whole experiment gone. In watch
+      // mode, where the page is an exhibit, run it again once almost nothing is
+      // left: the scattering settles long before that point, so every cycle
+      // converges to the same reflected and transmitted fractions. The lab is
+      // left alone, because there the plots are being read and a restart would
+      // wipe a result mid-measurement.
+      if (watching && p.edges === 'absorb' && s.norm() < 0.02) restart();
     },
     draw: () => draw(),
   });
