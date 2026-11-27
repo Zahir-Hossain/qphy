@@ -42,8 +42,11 @@ export function NumberControl(props: {
           </button>
         )}
       </div>
+      {/* --fill drives the filled part of the track, so the control reads as a
+          gauge showing where the value sits in its range, not just a handle. */}
       <input
         id={id} type="range" min={0} max={1000} step={props.integer ? 1000 / Math.max(1, props.max - props.min) : 1}
+        style={{ ['--fill' as string]: `${toSlider(spec, props.value) / 10}%` }}
         value={toSlider(spec, props.value)}
         onChange={(e) => { let v = fromSlider(spec, +e.target.value); if (props.integer) v = Math.round(v); props.onChange(v); }}
         aria-valuetext={`${shown} ${props.unit ?? ''}`}

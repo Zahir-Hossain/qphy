@@ -22,7 +22,7 @@
   --ink-3: #5c666c;
   --rule: #cdd3cd;
   --rule-2: #b9c1ba;
-  --sodium: #a86e0c;
+  --sodium: #8c5a07; /* deep enough for 13px text on the paper grounds: 5.11:1 on --ground, 5.45:1 on --raised */
   --sodium-fill: #d79b2e;
   --cobalt: #3459b5;
   --verdigris: #2b6a61;
@@ -324,36 +324,77 @@ h1, h2, h3, h4 { font-weight: 500; margin: 0; }
 .nb-sec { padding: 14px 0 6px; border-top: 1px solid var(--rule); margin-top: 10px; }
 .nb-sec > header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
 .nb-sec h3 { font-size: 13px; font-weight: 600; color: var(--ink); }
+/* The control rail is read as an instrument panel, so the hierarchy runs
+   group heading, then reading, then label. The reading is the thing a person
+   actually looks at while dragging, so it carries the weight; the label is
+   quieter than the number it names. */
 .ctl-group { margin-bottom: 8px; }
-.ctl-group h4 { font-size: 12.5px; color: var(--ink-3); font-weight: 500; margin: 10px 0 4px; }
-.ctl { padding: 5px 0; }
+.ctl-group h4 {
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-3); margin: 18px 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--rule);
+}
+.ctl-group:first-child h4 { margin-top: 4px; }
+.ctl { padding: 7px 0; }
 .ctl-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.ctl-label { font-size: 13.5px; color: var(--ink-2); }
-.ctl-value { background: none; border: 0; padding: 1px 4px; margin-right: -4px; border-radius: 4px; font: inherit; font-size: 13.5px; color: var(--ink); cursor: text; font-variant-numeric: tabular-nums; }
+.ctl-label { font-size: 13px; color: var(--ink-3); }
+.ctl-value {
+  background: none; border: 0; padding: 1px 4px; margin-right: -4px; border-radius: 3px;
+  font: inherit; font-size: 14.5px; font-weight: 500; color: var(--ink); cursor: text;
+  font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1;
+}
+.ctl-value .unit { font-weight: 400; font-size: 0.82em; }
 .ctl-value:hover { background: var(--ground-3); }
-.ctl-edit { width: 96px; height: 24px; border: 1px solid var(--verdigris); border-radius: 4px; padding: 0 6px; font: inherit; font-size: 13.5px; background: var(--raised); color: var(--ink); text-align: right; }
-.ctl-hint { margin: 3px 0 0; font-size: 12px; color: var(--ink-3); }
-input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; background: transparent; margin: 2px 0 0; cursor: pointer; }
-input[type='range']::-webkit-slider-runnable-track { height: 2px; background: var(--rule-2); border-radius: 1px; }
-input[type='range']::-moz-range-track { height: 2px; background: var(--rule-2); border-radius: 1px; }
-input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: 50%; background: var(--ground); border: 2px solid var(--ink-2); }
-input[type='range']::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--ground); border: 2px solid var(--ink-2); }
-input[type='range']:hover::-webkit-slider-thumb { border-color: var(--verdigris); }
+.ctl-edit { width: 96px; height: 24px; border: 1px solid var(--verdigris); border-radius: 3px; padding: 0 6px; font: inherit; font-size: 13.5px; background: var(--raised); color: var(--ink); text-align: right; }
+.ctl-hint { margin: 4px 0 0; font-size: 12px; color: var(--ink-3); }
+
+/* The track is filled up to the current value, so each control shows where it
+   sits in its own range without the reader having to read the number. */
+input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; background: transparent; margin: 4px 0 0; cursor: pointer; }
+input[type='range']::-webkit-slider-runnable-track {
+  height: 3px; border-radius: 0;
+  background: linear-gradient(90deg, var(--sodium-fill) 0 var(--fill, 0%), var(--rule-2) var(--fill, 0%) 100%);
+}
+input[type='range']::-moz-range-track { height: 3px; border-radius: 0; background: var(--rule-2); }
+input[type='range']::-moz-range-progress { height: 3px; background: var(--sodium-fill); }
+/* a narrow upright handle, the way a scale pointer reads, not a round knob */
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 4px; height: 16px; margin-top: -6.5px; border-radius: 1px;
+  background: var(--ink); border: 0; box-shadow: 0 0 0 2px var(--ground);
+}
+input[type='range']::-moz-range-thumb { width: 4px; height: 16px; border-radius: 1px; background: var(--ink); border: 0; box-shadow: 0 0 0 2px var(--ground); }
+input[type='range']:hover::-webkit-slider-thumb { background: var(--sodium); }
+input[type='range']:hover::-moz-range-thumb { background: var(--sodium); }
 input[type='range']:focus-visible { outline: none; }
-input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--verdigris-bg); border-color: var(--verdigris); }
-.seg { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--rule-2); border-radius: 7px; padding: 2px; margin-top: 5px; }
+input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--focus); }
+input[type='range']:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--focus); }
+/* A selector marks its choice with a rule under the option rather than a
+   filled pill: the same verdigris the system uses for selection, in a form
+   that belongs on an instrument. */
+.seg { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--rule); margin-top: 7px; }
 .seg-opt { flex: 1 1 auto; position: relative; }
 .seg-opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
-.seg-opt span { display: block; text-align: center; padding: 4px 8px; border-radius: 5px; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
-.seg-opt.on span { background: var(--verdigris-bg); color: var(--verdigris); font-weight: 500; }
+.seg-opt span {
+  display: block; text-align: center; padding: 5px 8px 6px; font-size: 12.5px;
+  color: var(--ink-3); white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.seg-opt.on span { color: var(--ink); font-weight: 500; border-bottom-color: var(--verdigris); }
 .seg-opt input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: -2px; }
-.seg-opt:hover:not(.on) span { background: var(--ground-3); }
-.toggle { display: flex; align-items: flex-start; gap: 9px; cursor: pointer; font-size: 13.5px; color: var(--ink-2); position: relative; }
+.seg-opt:hover:not(.on) span { color: var(--ink-2); border-bottom-color: var(--rule-2); }
+
+/* Square switch rather than the round sliding capsule every web app ships. */
+.toggle { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 13px; color: var(--ink-2); position: relative; padding: 3px 0; }
 .toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.toggle-box { flex: none; width: 28px; height: 16px; border-radius: 8px; background: var(--rule-2); position: relative; margin-top: 2px; transition: background 0.15s; }
-.toggle-box::after { content: ''; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ground); transition: transform 0.15s; }
-.toggle input:checked + .toggle-box { background: var(--verdigris); }
-.toggle input:checked + .toggle-box::after { transform: translateX(12px); }
+.toggle-box {
+  flex: none; width: 26px; height: 14px; border-radius: 2px; position: relative; margin-top: 3px;
+  background: transparent; border: 1px solid var(--rule-2); transition: background 0.15s, border-color 0.15s;
+}
+.toggle-box::after {
+  content: ''; position: absolute; left: 1px; top: 1px; width: 10px; height: 10px; border-radius: 1px;
+  background: var(--ink-3); transition: transform 0.15s, background 0.15s;
+}
+.toggle:hover .toggle-box { border-color: var(--ink-3); }
+.toggle input:checked + .toggle-box { border-color: var(--verdigris); background: var(--verdigris-bg); }
+.toggle input:checked + .toggle-box::after { transform: translateX(12px); background: var(--verdigris); }
 .toggle input:focus-visible + .toggle-box { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .readouts dl { margin: 0; display: grid; gap: 0; }

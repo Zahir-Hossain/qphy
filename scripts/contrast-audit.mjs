@@ -88,7 +88,8 @@ const PAGES = [
   ['branch (paper)', '/#/b/optics'],
   ['about (paper)', '/#/about'],
   ['study, night theme', '/#/s/black-hole'],
-  ['study, paper theme', '/#/s/ct-scan'],
+  ['study, paper theme', '/#/s/resonance'], // resonance declares theme: 'paper'; ct-scan is a night study
+  ['study, paper theme (2)', '/#/s/bands'],
 ];
 const WIDTHS = [1440, 390];
 
