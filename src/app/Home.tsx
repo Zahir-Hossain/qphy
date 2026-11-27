@@ -1,11 +1,13 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { BRANCHES, FAMILIES } from '../atlas/branches';
+import type { Branch, Family } from '../atlas/branches';
 import { THREADS } from '../atlas/threads';
 import { STUDIES, STUDY_BY_ID, studiesInBranch } from '../studies/registry';
 import { Universe } from './Universe';
 import { Journey } from './Journey';
 import { Search } from './Search';
 import { Tex, Wordmark } from '../ui/bits';
+import { sup } from '../lib/format';
 
 export function SiteHeader({ over = false }: { over?: boolean }) {
   return (
@@ -32,8 +34,9 @@ export function SiteFoot() {
 const scrollTo = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
 
 export function Home() {
-  // the home page lives in deep space: night theme while it is open
-  useEffect(() => { document.documentElement.dataset.theme = 'night'; return () => { document.documentElement.dataset.theme = 'paper'; }; }, []);
+  // The home page lives in deep space. App owns the theme for every route;
+  // setting it here too lost a race with App's effect and shipped the atlas
+  // in light theme colours on a black background.
   const clock = useRef<HTMLSpanElement>(null);
   const onTime = (t: number) => { if (clock.current) clock.current.textContent = `${t.toFixed(1)} billion years after the Big Bang${Math.abs(t - 13.79) < 0.35 ? ' (about now)' : t > 14.2 ? ' (the future)' : ''}`; };
   return (
@@ -60,6 +63,88 @@ export function Home() {
 }
 
 // ---------- the collection ----------
+// The atlas is the complete index: every branch, with the live experiments
+// marked. The journey above is the curated path through the same material, so
+// this surface earns its place by being exhaustive rather than by repeating
+// the posters.
+//
+// Two rules keep it honest. A study is listed once, under the branch its own
+// metadata names first; the other branches it reaches report a count instead,
+// so thirty experiments no longer read as sixty repeated links. And every
+// branch carries the span of lengths it studies, drawn as a rail against the
+// same range the journey falls through, so the shape of the whole map is
+// visible at a glance rather than buried in nine separate lists.
+
+const SCALE_LO = -35; // Planck length, log10 metres
+const SCALE_HI = 26; // the observable universe
+
+/** Where a branch sits on the scale rail, as percentages of the full range. */
+function railSpan(scale: [number, number] | null) {
+  if (!scale) return null;
+  const span = SCALE_HI - SCALE_LO;
+  const lo = Math.max(SCALE_LO, Math.min(scale[0], scale[1]));
+  const hi = Math.min(SCALE_HI, Math.max(scale[0], scale[1]));
+  const left = ((lo - SCALE_LO) / span) * 100;
+  // a single-decade branch would otherwise vanish: give every rail a floor
+  const width = Math.max(1.4, ((hi - lo) / span) * 100);
+  return { left: Math.min(left, 100 - width), width };
+}
+
+const scaleText = (scale: [number, number] | null) =>
+  scale ? `10${sup(scale[0])} to 10${sup(scale[1])} m` : 'every scale';
+
+function BranchRow({ b }: { b: Branch }) {
+  const reaching = studiesInBranch(b.id);
+  // "first is primary" in StudyMeta.branches, so each study is owned by exactly one branch
+  const owned = reaching.filter((s) => s.branches[0] === b.id);
+  const extra = reaching.length - owned.length;
+  const span = railSpan(b.scale);
+  return (
+    <li className={`brow${reaching.length ? ' live' : ''}`}>
+      <div className="brow-head">
+        <a className="br" href={`#/b/${b.id}`}>{b.name}</a>
+        <span className="br-scale" title={`Lengths studied: about ${scaleText(b.scale)}`}>{scaleText(b.scale)}</span>
+      </div>
+      <div className="rail" aria-hidden="true">
+        {span ? <i style={{ left: `${span.left}%`, width: `${span.width}%` }} /> : <i className="all" />}
+      </div>
+      {owned.length ? (
+        <ul className="br-studies">
+          {owned.map((s) => <li key={s.id}><a href={`#/s/${s.id}`}>{s.title}</a></li>)}
+        </ul>
+      ) : null}
+      {extra > 0 ? (
+        <p className="br-extra">
+          <a href={`#/b/${b.id}`}>
+            {extra}{owned.length ? ' more' : ''} {extra === 1 ? 'experiment reaches' : 'experiments reach'} here
+          </a>
+        </p>
+      ) : null}
+    </li>
+  );
+}
+
+function FamilyBlock({ f }: { f: Family }) {
+  const branches = BRANCHES.filter((b) => b.family === f.id)
+    // largest things first, the same direction the journey falls
+    .sort((a, b) => (b.scale ? b.scale[1] : -99) - (a.scale ? a.scale[1] : -99));
+  const liveIds = new Set<string>();
+  for (const b of branches) for (const s of studiesInBranch(b.id)) liveIds.add(s.id);
+  return (
+    <div className="family">
+      <h3>{f.name}</h3>
+      <p className="fam-blurb">{f.blurb}</p>
+      <p className="fam-count">
+        {branches.length} branches
+        {liveIds.size ? <> · <b>{liveIds.size} live</b></> : <> · none live yet</>}
+      </p>
+      <ul className="branch-rows">
+        {branches.map((b) => <BranchRow key={b.id} b={b} />)}
+      </ul>
+    </div>
+  );
+}
+
 function Collection() {
   return (
     <section className="collection" id="atlas" aria-labelledby="atlas-h">
@@ -67,28 +152,12 @@ function Collection() {
         <h2 id="atlas-h">The whole map</h2>
         <p>{BRANCHES.length} branches of physics in nine families, {STUDIES.length} live experiments among them, and room for every one still to come. Each branch page holds its core ideas, its governing equations and its open questions.</p>
       </div>
+      <p className="atlas-key">
+        <span className="rail key" aria-hidden="true"><i style={{ left: '28%', width: '26%' }} /></span>
+        Each rail marks the lengths that branch studies, from the Planck length at 10{sup(-35)} m on the left to the observable universe at 10{sup(26)} m on the right. The upright tick is one metre.
+      </p>
       <div className="families">
-        {FAMILIES.map((f) => (
-          <div key={f.id} className="family">
-            <h3>{f.name}</h3>
-            <p className="fam-blurb">{f.blurb}</p>
-            <ul>
-              {BRANCHES.filter((b) => b.family === f.id).map((b) => {
-                const st = studiesInBranch(b.id);
-                return (
-                  <li key={b.id}>
-                    <a className="br" href={`#/b/${b.id}`}>{b.name}</a>
-                    {st.length ? (
-                      <ul className="br-studies">
-                        {st.map((s) => <li key={s.id}><a href={`#/s/${s.id}`}>{s.title}</a></li>)}
-                      </ul>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+        {FAMILIES.map((f) => <FamilyBlock key={f.id} f={f} />)}
       </div>
     </section>
   );

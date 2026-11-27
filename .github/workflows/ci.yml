@@ -38,3 +38,7 @@ jobs:
         run: npm install --no-save playwright && npx playwright install --with-deps chromium
       - name: GPU solver checks against their CPU twins (software WebGL)
         run: npm run test:browser
+      - name: Build for the contrast audit
+        run: npx vite build
+      - name: WCAG AA contrast audit, both themes, desktop and phone
+        run: npm run test:contrast

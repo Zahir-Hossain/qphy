@@ -143,17 +143,69 @@ h1, h2, h3, h4 { font-weight: 500; margin: 0; }
 .scalemap-hover { margin-left: auto; color: var(--ink-2); }
 .scalemap-hover b { font-weight: 500; color: var(--ink); margin-right: 6px; }
 
-/* ---------- atlas collection ---------- */
+/* ---------- atlas collection ----------
+   An index, not a gallery: the journey above already carries the pictures.
+   Two columns rather than three, because every branch row now carries a scale
+   rail and a span of lengths, and three columns left no room to read them. */
 .collection { padding: 64px 0 0; }
-.families { max-width: 1180px; margin: 26px auto 0; padding: 0 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; }
-.family { padding: 22px 0 26px; border-top: 1px solid var(--rule); }
-.family h3 { font-family: var(--serif); font-size: 22px; font-variation-settings: 'opsz' 30; }
-.fam-blurb { color: var(--ink-3); font-size: 13.5px; margin: 4px 0 12px; }
-.family > ul { list-style: none; padding: 0; margin: 0; }
-.family > ul > li { padding: 3px 0; }
-.family .br { color: var(--ink); font-size: 14.5px; }
-.br-studies { list-style: none; margin: 2px 0 6px; padding: 0 0 0 14px; border-left: 2px solid var(--verdigris); }
-.br-studies a { font-size: 13.5px; }
+.atlas-key {
+  max-width: 1180px; margin: 22px auto 0; padding: 0 28px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  color: var(--ink-3); font-size: 12.5px; line-height: 1.5;
+}
+.atlas-key .rail.key { width: 108px; flex: none; margin: 0; }
+.families {
+  max-width: 1180px; margin: 20px auto 0; padding: 0 28px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px;
+}
+.family { padding: 26px 0 30px; border-top: 1px solid var(--rule); }
+.family h3 { font-family: var(--serif); font-size: 23px; font-variation-settings: 'opsz' 30; }
+.fam-blurb { color: var(--ink-2); font-size: 13.5px; margin: 5px 0 0; max-width: 46ch; }
+.fam-count {
+  margin: 9px 0 4px; font-size: 11.5px; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--ink-3); font-variant-numeric: tabular-nums;
+}
+.fam-count b { color: var(--sodium); font-weight: 500; }
+
+.branch-rows { list-style: none; padding: 0; margin: 0; }
+.brow { padding: 13px 0 12px; border-top: 1px solid var(--rule); }
+.brow-head { display: flex; align-items: baseline; gap: 14px; }
+.brow .br { color: var(--ink); font-size: 15px; font-weight: 500; }
+.brow .br:hover { color: var(--sodium); text-decoration: none; }
+.br-scale {
+  margin-left: auto; flex: none; color: var(--ink-3); font-size: 11.5px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+/* The rail places the branch on the same span of lengths the journey falls
+   through, so the eye can compare one branch with another down the column.
+   The track has to stay visible on its own: an amber segment with no legible
+   track behind it reads as an underline rather than as a span. The tick marks
+   a metre, the one length on the rail a reader already has a feel for. */
+.rail {
+  position: relative; display: block; height: 3px; margin: 9px 0 0; border-radius: 2px;
+  background: color-mix(in srgb, var(--ink-3) 26%, transparent);
+}
+/* 10^0 m sits (0 − (−35)) / (26 − (−35)) = 57.38 % along the rail */
+.rail::after {
+  content: ''; position: absolute; left: 57.38%; top: -3px; bottom: -3px; width: 1px;
+  background: color-mix(in srgb, var(--ink-3) 55%, transparent);
+}
+.rail i { position: absolute; top: 0; bottom: 0; background: var(--ink-3); border-radius: 2px; }
+.rail i.all { left: 0; right: 0; background: repeating-linear-gradient(90deg, var(--ink-3) 0 2px, transparent 2px 6px); }
+.brow.live .rail i { background: var(--sodium-fill); }
+.atlas-key .rail.key::after { display: none; }
+
+.br-studies { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 3px; }
+.br-studies a { font-size: 13.5px; color: var(--verdigris); }
+.br-studies li { position: relative; padding-left: 15px; }
+.br-studies li::before {
+  content: ''; position: absolute; left: 2px; top: 0.56em;
+  width: 5px; height: 5px; border-radius: 50%; background: var(--sodium-fill);
+}
+.br-extra { margin: 8px 0 0; padding-left: 15px; font-size: 12.5px; }
+.br-extra a { color: var(--ink-3); }
+.br-extra a:hover { color: var(--ink-2); }
 
 .threads { padding: 64px 0 0; }
 .thread-grid { max-width: 1180px; margin: 26px auto 0; padding: 0 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
@@ -358,7 +410,7 @@ input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px 
 
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
-  .families { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .families { grid-template-columns: 1fr; gap: 0; }
   .thread-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   :root { --nb-w: 320px; }
 }
@@ -509,14 +561,17 @@ input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px 
 .p-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(.2,.7,.2,1), filter 0.35s; }
 .portals a:hover .p-img { box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 60%, transparent), 0 24px 70px -28px var(--acc); }
 .portals a:hover .p-img img { transform: scale(1.035); filter: brightness(1.1) saturate(1.05); }
-.p-hook { font-size: 12.5px; font-weight: 500; color: var(--acc); }
+/* The accent is computed from a real spectrum, so it keeps its hue here; it is
+   lifted toward white only as far as small text needs to clear 4.5:1 on the
+   dark ground. The unmixed colour is still what the swatch shows. */
+.p-hook { font-size: 12.5px; font-weight: 500; color: color-mix(in oklab, var(--acc), #fff 26%); }
 .p-q { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.18; color: #eef1f6; text-wrap: balance; }
 .portals li.lead .p-q { font-size: 27px; }
 .ch-branches { display: flex; flex-wrap: wrap; gap: 8px; margin: 46px 0 0; }
 .ch-branches a { padding: 6px 13px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); font-size: 13px; color: #8d97a6; text-decoration: none !important; transition: border-color 0.2s, color 0.2s; }
 .ch-branches a.live { border-color: color-mix(in srgb, var(--acc) 45%, transparent); color: #e2e7ee; }
 .ch-branches a:hover { border-color: var(--acc); color: #fff; }
-.ch-color { margin: 18px 0 0; font-size: 12px; color: #667181; }
+.ch-color { margin: 18px 0 0; font-size: 12px; color: #7a8595; } /* 5.39:1 on the space ground */
 .open-questions { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; max-width: 760px; }
 .open-questions a { display: grid; gap: 4px; padding: 18px 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); color: #c2cad6; text-decoration: none !important; font-size: 16px; line-height: 1.5; }
 .open-questions a:hover { border-color: rgba(255,255,255,0.3); color: #eef1f6; }
