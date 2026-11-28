@@ -86,6 +86,10 @@ export default function ChargedView({ p, meta }: ViewProps) {
     if (!g || box.w < 10) return;
     const col = themeColors(cv.current!);
     g.clearRect(0, 0, box.w, box.h);
+    // Fixed pixel sizes again: a 1.8 px trail and 1 px field lines read as
+    // 3.6 % ink on a large stage. Lengths scale with the canvas, capped so a
+    // very wide screen does not turn the helix into a rope.
+    const u = Math.max(1, Math.min(2.2, Math.min(box.w / 640, box.h / 560)));
     const { az, el } = view.current;
     const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
     const tr3 = trail.current;
@@ -106,9 +110,14 @@ export default function ChargedView({ p, meta }: ViewProps) {
       return [box.w / 2 + X * k, box.h / 2 + 20 - Yv * k, depth];
     };
     // field lines
-    g.strokeStyle = col.rule; g.lineWidth = 1;
+    g.strokeStyle = col.rule; g.lineWidth = 1.1 * u;
     if (p.config === 'mirror') {
-      for (const r0 of [0.15, 0.3, 0.45].map((f) => f * Lsc)) for (const ang of [0, Math.PI / 2, Math.PI, 1.5 * Math.PI]) {
+      // Flux surfaces out to a radius where the flare is visible: the bottle's
+      // shape is the point of the configuration, and three radii at four
+      // angles left it as a thin bundle hugging the axis.
+      const radii = [0.15, 0.32, 0.5, 0.7, 0.95].map((f) => f * Lsc);
+      const angles = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4);
+      for (const r0 of radii) for (const ang of angles) {
         g.beginPath();
         for (let i = 0; i <= 60; i++) { const z = -2 * Lsc + (4 * Lsc * i) / 60; const r = r0 / Math.sqrt(1 + (z * z) / (Lsc * Lsc)); const [X, Y] = proj(r * Math.cos(ang), r * Math.sin(ang), z); if (i === 0) g.moveTo(X, Y); else g.lineTo(X, Y); }
         g.stroke();
@@ -124,24 +133,24 @@ export default function ChargedView({ p, meta }: ViewProps) {
     const n = tr3.length / 3, pts = new Float32Array(n * 2);
     for (let i = 0; i < n; i++) { const q = proj(tr3[3 * i], tr3[3 * i + 1], tr3[3 * i + 2]); pts[2 * i] = q[0]; pts[2 * i + 1] = q[1]; }
     const pc = p.particle === 'electron' ? col.cobalt : col.sodium;
-    glowTrail(g, pts, pc, { width: 1.8, glow: col.dark, segments: 40 });
+    glowTrail(g, pts, pc, { width: 1.8 * u, glow: col.dark, segments: 40 });
     const P = part.current;
     const [PX, PY] = proj(P.r[0], P.r[1], P.r[2]);
-    glowDot(g, PX, PY, 5, pc, col.dark, 4);
+    glowDot(g, PX, PY, 5 * u, pc, col.dark, 4 * u);
     // axis triad
-    const ox = 60, oy = box.h - 60, L = 34;
+    const ox = 60 * u, oy = box.h - 60 * u, L = 34 * u;
     const axes: [V3, string, string][] = [[[1, 0, 0], 'x', col.ink2], [[0, 1, 0], p.config === 'crossed' ? 'y, E' : 'y', col.ink2], [[0, 0, 1], 'z, B', col.ink]];
     for (const [d, lab, c] of axes) {
       const X = ca * d[0] - sa * d[1], Y1 = sa * d[0] + ca * d[1], Yv = ce * d[2] - se * Y1;
-      g.strokeStyle = c; g.fillStyle = c; g.lineWidth = 1.4;
-      arrow(g, ox, oy, ox + X * L, oy - Yv * L, 5);
-      g.font = `11px ${col.ui}`; g.textAlign = 'center'; g.fillText(lab, ox + X * (L + 12), oy - Yv * (L + 12) + 4);
+      g.strokeStyle = c; g.fillStyle = c; g.lineWidth = 1.4 * u;
+      arrow(g, ox, oy, ox + X * L, oy - Yv * L, 5 * u);
+      g.font = `${(11 * u).toFixed(1)}px ${col.ui}`; g.textAlign = 'center'; g.fillText(lab, ox + X * (L + 12 * u), oy - Yv * (L + 12 * u) + 4 * u);
     }
     const sb = niceLen(span / 2);
-    g.strokeStyle = col.ink2; g.fillStyle = col.ink2; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(box.w - 30 - sb.len * k, box.h - 30); g.lineTo(box.w - 30, box.h - 30); g.stroke();
-    g.textAlign = 'center'; g.fillText(sb.label, box.w - 30 - (sb.len * k) / 2, box.h - 36);
-    g.textAlign = 'left'; g.fillStyle = col.ink3; if (!col.quiet) g.fillText('Drag to turn the view. Orthographic projection.', 16, 70);
+    g.strokeStyle = col.ink2; g.fillStyle = col.ink2; g.lineWidth = u;
+    g.beginPath(); g.moveTo(box.w - 30 * u - sb.len * k, box.h - 30 * u); g.lineTo(box.w - 30 * u, box.h - 30 * u); g.stroke();
+    g.textAlign = 'center'; g.fillText(sb.label, box.w - 30 * u - (sb.len * k) / 2, box.h - 36 * u);
+    g.textAlign = 'left'; g.fillStyle = col.ink3; if (!col.quiet) g.fillText('Drag to turn the view. Orthographic projection.', 16 * u, 70 * u);
   }
 
   const onDown = (e: React.PointerEvent) => { dragging.current = localPoint(e) as [number, number]; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); };
