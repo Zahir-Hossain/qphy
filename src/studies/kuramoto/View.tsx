@@ -14,6 +14,23 @@ import { buildCSV } from '../../lib/host';
 
 const DT = 0.02;
 
+/** A soft warm halo, rendered once and reused for every flash. */
+let SPRITE: HTMLCanvasElement | null = null;
+function glowSprite(): HTMLCanvasElement {
+  if (SPRITE) return SPRITE;
+  const n = 64, c = document.createElement('canvas');
+  c.width = c.height = n;
+  const g = c.getContext('2d')!;
+  const grad = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+  grad.addColorStop(0.00, 'rgba(255,244,206,1)');
+  grad.addColorStop(0.18, 'rgba(243,210,122,0.85)');
+  grad.addColorStop(0.45, 'rgba(226,165,60,0.26)');
+  grad.addColorStop(1.00, 'rgba(226,165,60,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, n, n);
+  SPRITE = c;
+  return c;
+}
+
 export default function KuramotoView({ p, set, meta }: ViewProps) {
   const run = useRun();
   const [boxRef, box] = useBox<HTMLDivElement>();
@@ -60,32 +77,57 @@ export default function KuramotoView({ p, set, meta }: ViewProps) {
     g.clearRect(0, 0, box.w, box.h);
     const s = st.current;
     const wide = box.w > 760;
-    const fx0 = 20, fy0 = 60, fw = wide ? box.w * 0.6 : box.w - 40, fh = wide ? box.h - 90 : (box.h - 90) * 0.55;
-    // the field of fireflies: brightness peaks as the phase passes zero
+    // Everything below scales with the stage. Fixed pixel sizes left the field
+    // reading as 1.9 % ink on a large canvas: a few hundred 6 px dots lost in
+    // the dark, which is not what a field of fireflies looks like.
+    const u = Math.max(1, Math.min(2.2, Math.min(box.w / 640, box.h / 560)));
+    const fx0 = 20 * u, fy0 = 54 * u;
+    const fw = (wide ? box.w * 0.6 : box.w - 40 * u) - fx0 * 0.5;
+    const fh = (wide ? box.h - 80 * u : (box.h - 80 * u) * 0.55);
+
+    // A field of fireflies. Brightness is cos(theta) raised to a power, so a
+    // firefly is bright only while its phase passes zero; that part is the
+    // physics. The exponent is 8 rather than 12 so a flash lasts long enough
+    // to see, and the halo radius is a display choice, both stated in the
+    // model card. Nothing about the positions or the phases is decorative.
+    g.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < s.th.length; i++) {
+      const x = fx0 + s.pos[i][0] * fw, y = fy0 + s.pos[i][1] * fh;
+      g.fillStyle = col.ink3; g.globalAlpha = 0.42;
+      g.beginPath(); g.arc(x, y, 1.5 * u, 0, Math.PI * 2); g.fill();
+    }
+    g.globalCompositeOperation = 'lighter';     // light adds, as light does
+    const sprite = glowSprite();
     for (let i = 0; i < s.th.length; i++) {
       const c = Math.cos(s.th[i]);
-      const b = Math.pow(Math.max(0, c), 12);
+      if (c <= 0) continue;
+      const b = Math.pow(c, 8);
+      if (b < 0.015) continue;
       const x = fx0 + s.pos[i][0] * fw, y = fy0 + s.pos[i][1] * fh;
-      g.fillStyle = col.ink3; g.globalAlpha = 0.25; g.beginPath(); g.arc(x, y, 1.2, 0, Math.PI * 2); g.fill();
-      if (b > 0.02) { g.globalAlpha = b; g.fillStyle = '#f3d27a'; g.beginPath(); g.arc(x, y, 2 + 4 * b, 0, Math.PI * 2); g.fill(); }
+      const r = (2.5 + 13 * b) * u;
+      g.globalAlpha = Math.min(1, 0.22 + 0.78 * b);
+      g.drawImage(sprite, x - r, y - r, 2 * r, 2 * r);
     }
+    g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
+
     // phase circle
     const R = Math.min(wide ? box.w * 0.15 : box.w * 0.25, (wide ? box.h : box.h * 0.4) * 0.3);
-    const cx = wide ? box.w * 0.82 : box.w / 2, cy = wide ? box.h * 0.5 : fy0 + fh + 30 + R;
-    g.strokeStyle = col.rule; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+    const cx = wide ? box.w * 0.82 : box.w / 2, cy = wide ? box.h * 0.5 : fy0 + fh + 30 * u + R;
+    g.strokeStyle = col.rule; g.lineWidth = u; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
     for (let i = 0; i < s.th.length; i++) {
       const d = (s.w[i] - W0) / (p.gamma * 3);
       g.fillStyle = d > 0 ? col.sodium : col.cobalt; g.globalAlpha = 0.5;
-      g.beginPath(); g.arc(cx + R * Math.cos(s.th[i]), cy - R * Math.sin(s.th[i]), 2, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(cx + R * Math.cos(s.th[i]), cy - R * Math.sin(s.th[i]), 2 * u, 0, Math.PI * 2); g.fill();
     }
     g.globalAlpha = 1;
     const o = order(s.th);
-    g.strokeStyle = col.ink; g.fillStyle = col.ink; g.lineWidth = 2.2;
-    arrow(g, cx, cy, cx + R * o.r * Math.cos(o.psi), cy - R * o.r * Math.sin(o.psi), 8);
-    g.font = `12px ${col.ui}`; g.fillStyle = col.ink2; g.textAlign = 'center';
-    if (!col.quiet) g.fillText(`phases (amber faster, blue slower); arrow r = ${fix(o.r, 3)}`, cx, cy + R + 22);
-    g.textAlign = 'left'; if (!col.quiet) g.fillText(`t = ${fix(s.t, 1)} s${sweep.current.on ? `, sweeping K = ${sweep.current.K}` : ''}`, fx0, fy0 - 12);
+    g.strokeStyle = col.ink; g.fillStyle = col.ink; g.lineWidth = 2.2 * u;
+    arrow(g, cx, cy, cx + R * o.r * Math.cos(o.psi), cy - R * o.r * Math.sin(o.psi), 8 * u);
+    g.font = `${(12 * u).toFixed(1)}px ${col.ui}`; g.fillStyle = col.ink2; g.textAlign = 'center';
+    if (!col.quiet) g.fillText(`phases (amber faster, blue slower); arrow r = ${fix(o.r, 3)}`, cx, cy + R + 22 * u);
+    g.textAlign = 'left';
+    if (!col.quiet) g.fillText(`t = ${fix(s.t, 1)} s${sweep.current.on ? `, sweeping K = ${sweep.current.K}` : ''}`, fx0, fy0 - 14 * u);
   }
 
   const theory = useMemo(() => { const Ks: number[] = [], rs: number[] = []; for (let i = 0; i <= 200; i++) { const K = (i / 200) * 4; Ks.push(K); rs.push(K > 2 * p.gamma ? Math.sqrt(1 - (2 * p.gamma) / K) : 0); } return { Ks, rs }; }, [p.gamma]);

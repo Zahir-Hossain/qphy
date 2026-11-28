@@ -53,7 +53,7 @@ export const kuramoto: StudyMeta = {
     assumptions: ['All-to-all coupling; real fireflies see only nearby neighbours.', 'Phase-only oscillators: amplitudes do not matter.'],
     method: ['Fourth-order Runge–Kutta, Δt = 0.02 s.', 'Natural frequencies are Lorentzian quantiles, randomly assigned, which reduces sampling noise in the frequency distribution.', 'Sweep: K stepped from 0 to 4; r averaged over the last half of each 60 s run.'],
     validation: ['With K = 0, r stays near its incoherent value ~1/√N (unit test).', 'Measured r(K) for N = 2000 matches $\\sqrt{1-2\\gamma/K}$ within 0.05 for K ≥ 1.5 K_c (unit test).'],
-    limits: ['Finite N blurs the transition.', 'Flash brightness is a display of cos θ, not a model of firefly light chemistry.'],
+    limits: ['Finite N blurs the transition.', 'Flash brightness is a display of cos θ, not a model of firefly light chemistry. A firefly is drawn bright in proportion to cos⁸θ for θ in the half-cycle where cos θ > 0, and the size of its halo grows with that brightness. The exponent and the halo are display choices made so a flash is visible; the phase θ behind them is integrated, not staged.'],
     references: [
       { text: 'Y. Kuramoto (1975). Self-entrainment of a population of coupled non-linear oscillators. Lecture Notes in Physics 39, 420–422.', url: 'https://doi.org/10.1007/BFb0013365' },
       { text: 'S. H. Strogatz (2000). From Kuramoto to Crawford: exploring the onset of synchronization in populations of coupled oscillators. Physica D 143, 1–20.', url: 'https://doi.org/10.1016/S0167-2789(00)00094-4' },
