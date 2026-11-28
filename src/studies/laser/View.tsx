@@ -5,7 +5,7 @@ import { useBox, sizeCanvas } from '../../ui/bits';
 import { StudyLayout } from '../../ui/StudyLayout';
 import { Readouts } from '../../ui/controls';
 import { useSim, useOnReset, useTicker, useExport, useRun } from '../../ui/run';
-import { themeColors, glowTrail, mix } from '../../ui/stage';
+import { themeColors, glowTrail, mix, stageUnit } from '../../ui/stage';
 import { Plot } from '../../ui/Plot';
 import { fix, fmt } from '../../lib/format';
 import { buildCSV } from '../../lib/host';
@@ -65,8 +65,11 @@ export default function LaserView({ p, meta }: ViewProps) {
     if (!g || box.w < 10) return;
     const col = themeColors(cv.current!);
     g.clearRect(0, 0, box.w, box.h);
+    // the rod height was capped at a flat 80 px, so the whole apparatus stayed
+    // small on a tall stage even though its length tracked the width
+    const u = stageUnit(box);
     const i = find(sim.s, f.current * T), n = sim.n[i], phi = sim.phi[i], s = sim.s[i];
-    const W = box.w, H = box.h, y = H * (col.quiet ? 0.36 : 0.46), x0 = W * 0.1, x1 = W * 0.74, rodA = W * 0.24, rodB = W * 0.52, rh = Math.min(80, H * 0.15);
+    const W = box.w, H = box.h, y = H * (col.quiet ? 0.36 : 0.46), x0 = W * 0.1, x1 = W * 0.74, rodA = W * 0.24, rodB = W * 0.52, rh = Math.min(80 * u, H * 0.15);
     const blocked = p.run === 'q' && s < sim.sw;
     const add = (fn: () => void) => { g.save(); if (col.dark) g.globalCompositeOperation = 'lighter'; fn(); g.restore(); };
     const beam = (xa: number, xb: number, half: number, alpha: number) => {
@@ -89,24 +92,24 @@ export default function LaserView({ p, meta }: ViewProps) {
     glass.addColorStop(0, mix(col.ink, col.ground, 0.72)); glass.addColorStop(0.45, mix(col.ink, col.ground, 0.9)); glass.addColorStop(1, mix(col.ink, col.ground, 0.8));
     g.fillStyle = glass; g.fillRect(rodA, y - rh / 2, rodB - rodA, rh);
     add(() => { const inv = g.createLinearGradient(0, y - rh / 2, 0, y + rh / 2); inv.addColorStop(0, 'rgba(0,0,0,0)'); inv.addColorStop(0.5, col.cobalt); inv.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 0.1 + 0.8 * nn; g.fillStyle = inv; g.fillRect(rodA, y - rh / 2, rodB - rodA, rh); });
-    g.strokeStyle = col.ink3; g.lineWidth = 1; g.strokeRect(rodA, y - rh / 2, rodB - rodA, rh);
+    g.strokeStyle = col.ink3; g.lineWidth = u; g.strokeRect(rodA, y - rh / 2, rodB - rodA, rh);
     g.beginPath(); g.ellipse(rodA, y, rh * 0.12, rh / 2, 0, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.ellipse(rodB, y, rh * 0.12, rh / 2, 0, -Math.PI / 2, Math.PI / 2); g.stroke();
     // pump light from below
-    add(() => { const pg = g.createLinearGradient(0, y + rh / 2, 0, y + rh / 2 + 30); pg.addColorStop(0, 'rgba(0,0,0,0)'); pg.addColorStop(0.6, col.verdigris); pg.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 0.15 + 0.07 * Math.min(10, p.r); g.fillStyle = pg; g.fillRect(rodA, y + rh / 2 + 4, rodB - rodA, 30); });
+    add(() => { const pg = g.createLinearGradient(0, y + rh / 2, 0, y + rh / 2 + 30); pg.addColorStop(0, 'rgba(0,0,0,0)'); pg.addColorStop(0.6, col.verdigris); pg.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 0.15 + 0.07 * Math.min(10, p.r); g.fillStyle = pg; g.fillRect(rodA, y + rh / 2 + 4 * u, rodB - rodA, 30 * u); });
     // mirrors
-    g.strokeStyle = col.ink; g.lineWidth = 5; g.beginPath(); g.arc(x0 + 40, y, 52, Math.PI * 0.82, Math.PI * 1.18); g.stroke();
-    g.lineWidth = 2.5; g.beginPath(); g.moveTo(x1, y - 52); g.lineTo(x1, y + 52); g.stroke(); g.lineWidth = 1; g.beginPath(); g.moveTo(x1 + 4, y - 52); g.lineTo(x1 + 4, y + 52); g.stroke();
-    if (p.run === 'q') { const qx = W * 0.58; g.fillStyle = blocked ? col.ink2 : col.rule; g.fillRect(qx, y - 32, W * 0.05, 64); g.fillStyle = col.ink2; g.font = `11px ${col.ui}`; g.textAlign = 'center'; g.fillText(blocked ? 'Q-switch closed' : 'Q-switch open', qx + W * 0.025, y - 40); }
+    g.strokeStyle = col.ink; g.lineWidth = 5 * u; g.beginPath(); g.arc(x0 + 40 * u, y, 52 * u, Math.PI * 0.82, Math.PI * 1.18); g.stroke();
+    g.lineWidth = 2.5 * u; g.beginPath(); g.moveTo(x1, y - 52 * u); g.lineTo(x1, y + 52 * u); g.stroke(); g.lineWidth = u; g.beginPath(); g.moveTo(x1 + 4 * u, y - 52 * u); g.lineTo(x1 + 4 * u, y + 52 * u); g.stroke();
+    if (p.run === 'q') { const qx = W * 0.58; g.fillStyle = blocked ? col.ink2 : col.rule; g.fillRect(qx, y - 32 * u, W * 0.05, 64 * u); g.fillStyle = col.ink2; g.font = `${(11 * u).toFixed(1)}px ${col.ui}`; g.textAlign = 'center'; g.fillText(blocked ? 'Q-switch closed' : 'Q-switch open', qx + W * 0.025, y - 40 * u); }
     // Watch mode: the photon record so far, drawn under the laser (log scale), so the spikes appear as they happen
     if (col.quiet) {
       const sx0 = W * 0.1, sx1 = W * 0.9, sy0 = H * 0.62, sy1 = H * 0.9, lmin = -12, lmax = Math.log10(phiMax) + 0.3;
       const pts: number[] = [];
       for (let j = 0; j <= i; j += Math.max(1, Math.floor(i / 1500))) pts.push(sx0 + (sim.s[j] / T) * (sx1 - sx0), sy1 - ((Math.max(lmin, Math.log10(Math.max(sim.phi[j], 1e-30))) - lmin) / (lmax - lmin)) * (sy1 - sy0));
-      g.strokeStyle = col.rule; g.lineWidth = 1; g.beginPath(); g.moveTo(sx0, sy1); g.lineTo(sx1, sy1); g.stroke();
-      glowTrail(g, pts, col.sodium, { width: 1.6, glow: col.dark, segments: 12, minAlpha: 0.5 });
-      g.fillStyle = col.ink3; g.font = `11px ${col.ui}`; g.textAlign = 'left'; g.fillText('light in the cavity (logarithmic scale), over time', sx0, sy0 - 8);
+      g.strokeStyle = col.rule; g.lineWidth = u; g.beginPath(); g.moveTo(sx0, sy1); g.lineTo(sx1, sy1); g.stroke();
+      glowTrail(g, pts, col.sodium, { width: 1.6 * u, glow: col.dark, segments: 12, minAlpha: 0.5 });
+      g.fillStyle = col.ink3; g.font = `${(11 * u).toFixed(1)}px ${col.ui}`; g.textAlign = 'left'; g.fillText('light in the cavity (logarithmic scale), over time', sx0, sy0 - 8 * u);
     }
-    g.font = `12px ${col.ui}`; g.fillStyle = col.ink2; g.textAlign = 'center';
+    g.font = `${(12 * u).toFixed(1)}px ${col.ui}`; g.fillStyle = col.ink2; g.textAlign = 'center';
     g.fillText('gain medium', (rodA + rodB) / 2, y - rh / 2 - 10); g.fillText('pump', (rodA + rodB) / 2, y + rh / 2 + 40);
     g.fillText('mirror', x0, y + 66); g.fillText('output coupler', x1, y + 66);
     g.textAlign = 'left'; g.fillStyle = col.ink;

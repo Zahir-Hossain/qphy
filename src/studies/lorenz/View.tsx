@@ -6,7 +6,7 @@ import { useBox, sizeCanvas } from '../../ui/bits';
 import { StudyLayout } from '../../ui/StudyLayout';
 import { Readouts } from '../../ui/controls';
 import { useSim, useOnReset, useTicker, useExport } from '../../ui/run';
-import { themeColors, localPoint, glowTrail, glowDot, mix } from '../../ui/stage';
+import { themeColors, localPoint, glowTrail, glowDot, mix, stageUnit } from '../../ui/stage';
 import { Plot } from '../../ui/Plot';
 import { Trace } from '../../lib/ring';
 import { fix, fmt } from '../../lib/format';
@@ -76,17 +76,18 @@ export default function LorenzView({ p, meta }: ViewProps) {
     // the attractor itself, traced once in advance: the shape every forecast lives on
     const gh = pre.current.ghost;
     // opaque and thinned: a transparent self-crossing path is far slower to draw, and looks the same here
-    g.save(); g.strokeStyle = mix(col.ink3, col.ground, col.dark ? 0.78 : 0.7); g.lineWidth = 0.8; g.beginPath();
+    const u = stageUnit(box);
+    g.save(); g.strokeStyle = mix(col.ink3, col.ground, col.dark ? 0.78 : 0.7); g.lineWidth = 0.8 * u; g.beginPath();
     for (let i = 0; i < gh.length; i += 9) { const q = P(gh[i], gh[i + 1], gh[i + 2]); if (i === 0) g.moveTo(q[0], q[1]); else g.lineTo(q[0], q[1]); }
     g.stroke(); g.restore();
-    glowTrail(g, proj(tb.current), col.cobalt, { width: 1.8, glow: col.dark, segments: 32 });
-    glowTrail(g, proj(ta.current), col.sodium, { width: 2, glow: col.dark, segments: 32 });
+    glowTrail(g, proj(tb.current), col.cobalt, { width: 1.8 * u, glow: col.dark, segments: 32 });
+    glowTrail(g, proj(ta.current), col.sodium, { width: 2 * u, glow: col.dark, segments: 32 });
     const s = st.current;
     const qb = P(s.b[0], s.b[1], s.b[2]), qa = P(s.a[0], s.a[1], s.a[2]);
-    glowDot(g, qb[0], qb[1], 4, col.cobalt, col.dark);
-    glowDot(g, qa[0], qa[1], 4.5, col.sodium, col.dark);
-    if (p.rho > 1 && !col.quiet) for (const sg of [1, -1]) { const c0 = Math.sqrt(p.beta * (p.rho - 1)); const [X, Y] = P(sg * c0, sg * c0, p.rho - 1); g.strokeStyle = col.ink3; g.beginPath(); g.arc(X, Y, 5, 0, Math.PI * 2); g.stroke(); }
-    g.font = `12px ${col.ui}`; g.fillStyle = col.ink2; g.textAlign = 'left';
+    glowDot(g, qb[0], qb[1], 4 * u, col.cobalt, col.dark);
+    glowDot(g, qa[0], qa[1], 4.5 * u, col.sodium, col.dark);
+    if (p.rho > 1 && !col.quiet) for (const sg of [1, -1]) { const c0 = Math.sqrt(p.beta * (p.rho - 1)); const [X, Y] = P(sg * c0, sg * c0, p.rho - 1); g.strokeStyle = col.ink3; g.lineWidth = u; g.beginPath(); g.arc(X, Y, 5 * u, 0, Math.PI * 2); g.stroke(); }
+    g.font = `${(12 * u).toFixed(1)}px ${col.ui}`; g.fillStyle = col.ink2; g.textAlign = 'left';
     if (!col.quiet) g.fillText(`t = ${fix(s.t, 2)}   gold: forecast 1, blue: forecast 2 (x offset ${fmt(p.delta, 1)}). Faint: the attractor. Circles: fixed points C±. Drag to turn.`, 16, 72);
     const d = Math.hypot(s.a[0] - s.b[0], s.a[1] - s.b[1], s.a[2] - s.b[2]);
     g.textAlign = 'right'; g.fillStyle = col.ink2;
