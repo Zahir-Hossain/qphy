@@ -5,7 +5,7 @@ import { useBox, sizeCanvas } from '../../ui/bits';
 import { StudyLayout } from '../../ui/StudyLayout';
 import { Readouts, Btn } from '../../ui/controls';
 import { useSim, useOnReset, useTicker, useExport, useRun } from '../../ui/run';
-import { themeColors, arrow } from '../../ui/stage';
+import { themeColors, arrow, stageUnit } from '../../ui/stage';
 import { Plot } from '../../ui/Plot';
 import { Trace } from '../../lib/ring';
 import { fix, fmt } from '../../lib/format';
@@ -95,7 +95,7 @@ export default function ResonanceView({ p, meta }: ViewProps) {
     // of the stage carrying any ink, the emptiest of the thirty studies.
     // Lengths are now in units of u, which grows with the stage and stops at
     // 2.2 so the spring does not turn into a cartoon on a very large screen.
-    const u = Math.max(1, Math.min(2.2, Math.min(box.w / 620, box.h / 360)));
+    const u = stageUnit(box);
     const mid = wide ? box.w * 0.62 : box.w;
     const cy = wide ? box.h * 0.5 : box.h * 0.35;
     const x0 = 60 * u, eq = (x0 + mid) / 2 - 20 * u;

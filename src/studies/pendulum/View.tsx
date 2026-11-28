@@ -5,7 +5,7 @@ import { useBox, sizeCanvas, StageNote } from '../../ui/bits';
 import { StudyLayout } from '../../ui/StudyLayout';
 import { Readouts } from '../../ui/controls';
 import { useSim, useOnReset, useTicker, useExport, useRun } from '../../ui/run';
-import { glowTrail, glowDot, themeColors, localPoint } from '../../ui/stage';
+import { glowTrail, glowDot, themeColors, localPoint, stageUnit } from '../../ui/stage';
 import { Plot } from '../../ui/Plot';
 import { Trace } from '../../lib/ring';
 import { fmt, fix } from '../../lib/format';
@@ -86,28 +86,30 @@ export default function PendulumView({ p, set, meta }: ViewProps) {
     const S = (x: number, y: number) => [ox + x * k, oy - y * k];
     // trails of the lower bob: the paths actually computed, wider where the bob moved faster
     const trailPts = (t: number[]) => { const out = new Float32Array(t.length); for (let i = 0; i < t.length; i += 2) { const [X, Y] = S(t[i], t[i + 1]); out[i] = X; out[i + 1] = Y; } return out; };
-    const speedW = (pts: Float32Array) => (i: number) => i < 1 ? 1 : Math.min(3.6, 0.9 + 0.09 * Math.hypot(pts[2 * i] - pts[2 * i - 2], pts[2 * i + 1] - pts[2 * i - 1]));
-    if (!col.quiet) { g.strokeStyle = col.rule; g.setLineDash([2, 4]); g.beginPath(); g.arc(ox, oy, (p.L1 + (dbl ? p.L2 : 0)) * k, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); }
+    // lengths scale with the stage; the trail still thickens with speed
+    const u = stageUnit(box);
+    const speedW = (pts: Float32Array) => (i: number) => (i < 1 ? 1 : Math.min(3.6, 0.9 + 0.09 * Math.hypot(pts[2 * i] - pts[2 * i - 2], pts[2 * i + 1] - pts[2 * i - 1]))) * u;
+    if (!col.quiet) { g.strokeStyle = col.rule; g.lineWidth = u; g.setLineDash([2 * u, 4 * u]); g.beginPath(); g.arc(ox, oy, (p.L1 + (dbl ? p.L2 : 0)) * k, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); }
     const pS = trailPts(trS.current), pA = trailPts(tr.current);
     glowTrail(g, pS, col.cobalt, { width: speedW(pS), glow: col.dark, alpha: 0.75, segments: 32 });
     glowTrail(g, pA, col.sodium, { width: speedW(pA), glow: col.dark, segments: 32 });
     const drawPend = (y: Vec, ghost: boolean) => {
       const [x1, y1, x2, y2] = pos(y);
       const [X1, Y1] = S(x1, y1), [X2, Y2] = S(x2, y2);
-      g.strokeStyle = ghost ? col.cobalt : col.ink; g.lineWidth = ghost ? 1.2 : 2.2; g.globalAlpha = ghost ? 0.6 : 1;
-      if (ghost) g.setLineDash([4, 3]);
+      g.strokeStyle = ghost ? col.cobalt : col.ink; g.lineWidth = (ghost ? 1.2 : 2.2) * u; g.globalAlpha = ghost ? 0.6 : 1;
+      if (ghost) g.setLineDash([4 * u, 3 * u]);
       g.beginPath(); g.moveTo(ox, oy); g.lineTo(X1, Y1); if (dbl) g.lineTo(X2, Y2); g.stroke(); g.setLineDash([]);
-      const r1 = 7 + 3 * Math.cbrt(p.m1), r2 = 7 + 3 * Math.cbrt(p.m2);
+      const r1 = (7 + 3 * Math.cbrt(p.m1)) * u, r2 = (7 + 3 * Math.cbrt(p.m2)) * u;
       g.fillStyle = ghost ? col.ground : col.ink;
       g.beginPath(); g.arc(X1, Y1, r1, 0, Math.PI * 2); g.fill(); if (ghost) g.stroke();
-      if (dbl) { if (ghost) { g.fillStyle = col.ground; g.beginPath(); g.arc(X2, Y2, r2, 0, Math.PI * 2); g.fill(); g.stroke(); } else glowDot(g, X2, Y2, r2, col.sodium, col.dark, 3); }
+      if (dbl) { if (ghost) { g.fillStyle = col.ground; g.beginPath(); g.arc(X2, Y2, r2, 0, Math.PI * 2); g.fill(); g.stroke(); } else glowDot(g, X2, Y2, r2, col.sodium, col.dark, 3 * u); }
       g.globalAlpha = 1;
     };
     if (st.current.ys) drawPend(st.current.ys, true);
     drawPend(st.current.y, false);
-    g.fillStyle = col.ink; g.beginPath(); g.arc(ox, oy, 3.5, 0, Math.PI * 2); g.fill();
-    g.fillStyle = col.ink2; g.font = `12px ${col.ui}`; g.textAlign = 'right';
-    g.fillText(`t = ${fix(st.current.t, 2)} s`, box.w - 18, box.h - 16);
+    g.fillStyle = col.ink; g.beginPath(); g.arc(ox, oy, 3.5 * u, 0, Math.PI * 2); g.fill();
+    g.fillStyle = col.ink2; g.font = `${(12 * u).toFixed(1)}px ${col.ui}`; g.textAlign = 'right';
+    g.fillText(`t = ${fix(st.current.t, 2)} s`, box.w - 18 * u, box.h - 16 * u);
   }
 
   const onDown = (e: React.PointerEvent) => {

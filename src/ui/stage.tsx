@@ -2,6 +2,23 @@ import type { ReactNode } from 'react';
 
 export interface Rect { x: number; y: number; w: number; h: number }
 
+/**
+ * How much to scale a stage drawing by.
+ *
+ * Canvas drawings written with fixed pixel sizes look right on the canvas they
+ * were written against and wrong everywhere else: measured across the thirty
+ * studies, the worst of them put about 1 % of a 1068 by 948 stage to ink,
+ * because a 2 px line and a 5 px dot do not grow with the frame. Multiply
+ * lengths, line widths, font sizes and halo radii by this.
+ *
+ * It is 1 at the size most of the drawings were authored against and stops at
+ * 2.2, past which a diagram stops reading as an instrument and starts reading
+ * as a cartoon.
+ */
+export const stageUnit = (box: { w: number; h: number }) =>
+  Math.max(1, Math.min(2.2, Math.min(box.w / 640, box.h / 560)));
+
+
 /** Largest rectangle of the given aspect (w/h) centred in the box, with padding. */
 export function fitRect(W: number, H: number, aspect: number, pad = 16, top = pad, bottom = pad): Rect {
   const aw = Math.max(1, W - 2 * pad), ah = Math.max(1, H - bottom - top);

@@ -5,7 +5,7 @@ import { useBox, sizeCanvas } from '../../ui/bits';
 import { StudyLayout } from '../../ui/StudyLayout';
 import { Readouts } from '../../ui/controls';
 import { useSim, useOnReset, useTicker, useExport, useRun } from '../../ui/run';
-import { themeColors, localPoint, arrow } from '../../ui/stage';
+import { themeColors, localPoint, arrow, stageUnit } from '../../ui/stage';
 import { glowTrail, glowDot } from '../../ui/stage';
 import { Plot } from '../../ui/Plot';
 import { Trace } from '../../lib/ring';
@@ -89,7 +89,7 @@ export default function ChargedView({ p, meta }: ViewProps) {
     // Fixed pixel sizes again: a 1.8 px trail and 1 px field lines read as
     // 3.6 % ink on a large stage. Lengths scale with the canvas, capped so a
     // very wide screen does not turn the helix into a rope.
-    const u = Math.max(1, Math.min(2.2, Math.min(box.w / 640, box.h / 560)));
+    const u = stageUnit(box);
     const { az, el } = view.current;
     const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
     const tr3 = trail.current;

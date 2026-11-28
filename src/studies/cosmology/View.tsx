@@ -5,7 +5,7 @@ import { useBox, sizeCanvas, StageNote } from '../../ui/bits';
 import { StudyLayout } from '../../ui/StudyLayout';
 import { Readouts } from '../../ui/controls';
 import { useSim, useOnReset, useTicker, useExport } from '../../ui/run';
-import { themeColors, glowDot } from '../../ui/stage';
+import { themeColors, glowDot, stageUnit } from '../../ui/stage';
 import { RNG } from '../../engines/ising';
 import { blackbodyLinear, linearToSrgb } from '../../lib/color';
 import { Plot } from '../../ui/Plot';
@@ -110,27 +110,28 @@ export default function CosmologyView({ p, meta }: ViewProps) {
     }
     g.restore();
     // the edge of what we can see: light from beyond has not reached us yet
+    const u = stageUnit(box);
     const hR = a * etaNow * k;
-    if (hR < Math.hypot(box.w, box.h) / 2) { g.save(); g.strokeStyle = col.ink3; g.globalAlpha = 0.5; g.setLineDash([2, 5]); g.beginPath(); g.arc(cx, cy, hR, 0, Math.PI * 2); g.stroke(); g.restore(); g.fillStyle = col.ink3; g.font = `11px ${col.ui}`; g.textAlign = 'center'; g.fillText('edge of the visible universe', cx, cy - hR - 6); }
+    if (hR < Math.hypot(box.w, box.h) / 2) { g.save(); g.strokeStyle = col.ink3; g.globalAlpha = 0.5; g.lineWidth = u; g.setLineDash([2 * u, 5 * u]); g.beginPath(); g.arc(cx, cy, hR, 0, Math.PI * 2); g.stroke(); g.restore(); g.fillStyle = col.ink3; g.font = `${(11 * u).toFixed(1)}px ${col.ui}`; g.textAlign = 'center'; g.fillText('edge of the visible universe', cx, cy - hR - 6 * u); }
     // the light ray: emitted by a galaxy at redshift zE, travelling toward us
     const XE = cx + a * chiE * k;
-    if (XE < box.w - 4) { g.strokeStyle = col.cobalt; g.lineWidth = 1.4; g.beginPath(); g.arc(XE, cy, 7, 0, Math.PI * 2); g.stroke(); g.font = `11px ${col.ui}`; g.textAlign = 'center'; g.fillStyle = col.cobalt; g.fillText(`source, z = ${zE}`, XE, cy - 14); }
+    if (XE < box.w - 4) { g.strokeStyle = col.cobalt; g.lineWidth = 1.4 * u; g.beginPath(); g.arc(XE, cy, 7 * u, 0, Math.PI * 2); g.stroke(); g.font = `${(11 * u).toFixed(1)}px ${col.ui}`; g.textAlign = 'center'; g.fillStyle = col.cobalt; g.fillText(`source, z = ${zE}`, XE, cy - 14 * u); }
     if (s.t >= tE && !s.arrived) {
       const XP = cx + a * s.chiPh * k;
       g.strokeStyle = col.sodium; g.globalAlpha = 0.45; g.beginPath(); g.moveTo(XP, cy); g.lineTo(Math.min(XE, box.w), cy); g.stroke(); g.globalAlpha = 1;
-      glowDot(g, XP, cy, 3.5, col.sodium, col.dark, 4);
+      glowDot(g, XP, cy, 3.5 * u, col.sodium, col.dark, 4 * u);
     }
     // us
-    g.strokeStyle = col.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, 6, 0, Math.PI * 2); g.stroke();
-    g.fillStyle = col.ink; g.font = `12px ${col.ui}`; g.textAlign = 'center'; g.fillText('us', cx, cy + 22);
+    g.strokeStyle = col.ink; g.lineWidth = 1.5 * u; g.beginPath(); g.arc(cx, cy, 6 * u, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = col.ink; g.font = `${(12 * u).toFixed(1)}px ${col.ui}`; g.textAlign = 'center'; g.fillText('us', cx, cy + 22 * u);
     // clock and scale
-    g.textAlign = 'right'; g.fillStyle = col.ink; g.font = `13px ${col.ui}`;
+    g.textAlign = 'right'; g.fillStyle = col.ink; g.font = `${(13 * u).toFixed(1)}px ${col.ui}`;
     g.fillText(`${fix(s.t, 2)} billion years after the Big Bang${Math.abs(s.t - t0) < 0.12 ? ' (today)' : ''}`, box.w - 18, 30);
-    g.fillStyle = col.ink3; g.font = `11px ${col.ui}`;
+    g.fillStyle = col.ink3; g.font = `${(11 * u).toFixed(1)}px ${col.ui}`;
     g.fillText(`the universe is ${fix(a, 3)} times its present size`, box.w - 18, 48);
     if (!col.quiet) g.fillText('Galaxies keep fixed comoving positions; colour is the redshift of the light we receive from each.', box.w - 18, 66);
     const L = 2000 * k;
-    g.strokeStyle = col.ink2; g.lineWidth = 1; g.beginPath(); g.moveTo(box.w - 18 - L, box.h - 22); g.lineTo(box.w - 18, box.h - 22); g.stroke();
+    g.strokeStyle = col.ink2; g.lineWidth = u; g.beginPath(); g.moveTo(box.w - 18 * u - L, box.h - 22 * u); g.lineTo(box.w - 18 * u, box.h - 22 * u); g.stroke();
     g.fillStyle = col.ink2; g.textAlign = 'center'; g.fillText('2 Gpc ≈ 6.5 billion light-years, physical', box.w - 18 - L / 2, box.h - 28);
   }
 

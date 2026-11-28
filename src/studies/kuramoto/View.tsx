@@ -6,7 +6,7 @@ import { useBox, sizeCanvas } from '../../ui/bits';
 import { StudyLayout } from '../../ui/StudyLayout';
 import { Readouts, Btn } from '../../ui/controls';
 import { useSim, useOnReset, useTicker, useExport, useRun } from '../../ui/run';
-import { themeColors, arrow } from '../../ui/stage';
+import { themeColors, arrow, stageUnit } from '../../ui/stage';
 import { Plot } from '../../ui/Plot';
 import { Trace } from '../../lib/ring';
 import { fix } from '../../lib/format';
@@ -80,7 +80,7 @@ export default function KuramotoView({ p, set, meta }: ViewProps) {
     // Everything below scales with the stage. Fixed pixel sizes left the field
     // reading as 1.9 % ink on a large canvas: a few hundred 6 px dots lost in
     // the dark, which is not what a field of fireflies looks like.
-    const u = Math.max(1, Math.min(2.2, Math.min(box.w / 640, box.h / 560)));
+    const u = stageUnit(box);
     const fx0 = 20 * u, fy0 = 54 * u;
     const fw = (wide ? box.w * 0.6 : box.w - 40 * u) - fx0 * 0.5;
     const fh = (wide ? box.h - 80 * u : (box.h - 80 * u) * 0.55);

@@ -5,7 +5,7 @@ import { useBox, sizeCanvas, StageNote } from '../../ui/bits';
 import { StudyLayout } from '../../ui/StudyLayout';
 import { Readouts, Btn, NumberControl } from '../../ui/controls';
 import { useSim, useOnReset, useTicker, useExport, useRun } from '../../ui/run';
-import { drawScaleBar, themeColors, worldMap, localPoint, arrow, glowTrail, glowDot } from '../../ui/stage';
+import { drawScaleBar, themeColors, worldMap, localPoint, arrow, glowTrail, glowDot, stageUnit } from '../../ui/stage';
 import { Plot } from '../../ui/Plot';
 import { Trace } from '../../lib/ring';
 import { fmt, fix } from '../../lib/format';
@@ -116,7 +116,7 @@ export default function OrbitsView({ p, set, meta }: ViewProps) {
     const { toS } = wm;
     // Lengths scale with the stage: at fixed pixel sizes a two-body system was
     // two 5 px dots joined by a 1.8 px thread on a 1068 by 948 canvas.
-    const u = Math.max(1, Math.min(2.2, Math.min(box.w / 640, box.h / 560)));
+    const u = stageUnit(box);
     // faint reference rings at round distances
     g.strokeStyle = col.rule; g.lineWidth = u;
     const ringStep = half > 10 ? 5 : half > 3 ? 1 : half > 1.2 ? 0.5 : 0.25;

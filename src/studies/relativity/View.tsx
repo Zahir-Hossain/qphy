@@ -4,7 +4,7 @@ import { useBox, sizeCanvas } from '../../ui/bits';
 import { StudyLayout } from '../../ui/StudyLayout';
 import { Readouts } from '../../ui/controls';
 import { useSim, useExport } from '../../ui/run';
-import { themeColors, localPoint } from '../../ui/stage';
+import { themeColors, localPoint, stageUnit } from '../../ui/stage';
 import { fix } from '../../lib/format';
 import { buildCSV } from '../../lib/host';
 
@@ -33,9 +33,12 @@ export default function RelativityView({ p, set, meta }: ViewProps) {
     if (!gx || box.w < 10) return;
     const col = themeColors(cv.current!);
     gx.clearRect(0, 0, box.w, box.h);
+    // only the stroke weights were fixed here; the diagram's geometry already
+    // scales through S and k, so a Minkowski chart drew hairlines on a big stage
+    const u = stageUnit(box);
     gx.save(); gx.beginPath(); gx.rect(ox - S * k, oy - (2 * S - 0.4) * k - 0.4 * k, 2 * S * k, 2 * S * k); gx.clip();
     // lab grid
-    gx.strokeStyle = col.rule; gx.lineWidth = 1;
+    gx.strokeStyle = col.rule; gx.lineWidth = 1 * u;
     for (let v = -6; v <= 8; v++) {
       let [x0, y0] = toS(v, -1), [x1, y1] = toS(v, 9); gx.beginPath(); gx.moveTo(x0, y0); gx.lineTo(x1, y1); gx.stroke();
       [x0, y0] = toS(-6, v); [x1, y1] = toS(6, v); gx.beginPath(); gx.moveTo(x0, y0); gx.lineTo(x1, y1); gx.stroke();
@@ -44,35 +47,35 @@ export default function RelativityView({ p, set, meta }: ViewProps) {
     const line = (pts: [number, number][], c: string, w: number, dash: number[] = []) => { gx.strokeStyle = c; gx.lineWidth = w; gx.setLineDash(dash); gx.beginPath(); pts.forEach(([x, t], i) => { const [X, Y] = toS(x, t); if (i === 0) gx.moveTo(X, Y); else gx.lineTo(X, Y); }); gx.stroke(); gx.setLineDash([]); };
     const inv = (xp: number, tp: number) => ({ x: g * (xp + b * tp), t: g * (tp + b * xp) });
     if (p.grid) for (let v = -8; v <= 10; v++) {
-      const a = inv(v, -12), c = inv(v, 12); line([[a.x, a.t], [c.x, c.t]], col.cobalt, 0.6, [2, 4]);
-      const d = inv(-12, v), e = inv(12, v); line([[d.x, d.t], [e.x, e.t]], col.cobalt, 0.6, [2, 4]);
+      const a = inv(v, -12), c = inv(v, 12); line([[a.x, a.t], [c.x, c.t]], col.cobalt, 0.6 * u, [2 * u, 4 * u]);
+      const d = inv(-12, v), e = inv(12, v); line([[d.x, d.t], [e.x, e.t]], col.cobalt, 0.6 * u, [2 * u, 4 * u]);
     }
     // axes
-    line([[0, -1], [0, 9]], col.ink, 1.4); line([[-6, 0], [6, 0]], col.ink, 1.4);
-    { const a = inv(0, -2), c = inv(0, 12); line([[a.x, a.t], [c.x, c.t]], col.cobalt, 1.6); const d = inv(-12, 0), e = inv(12, 0); line([[d.x, d.t], [e.x, e.t]], col.cobalt, 1.6); }
+    line([[0, -1], [0, 9]], col.ink, 1.4 * u); line([[-6, 0], [6, 0]], col.ink, 1.4 * u);
+    { const a = inv(0, -2), c = inv(0, 12); line([[a.x, a.t], [c.x, c.t]], col.cobalt, 1.6 * u); const d = inv(-12, 0), e = inv(12, 0); line([[d.x, d.t], [e.x, e.t]], col.cobalt, 1.6 * u); }
     // light cone through the origin
-    line([[-1, -1], [9, 9]], col.sodium, 1.2, [6, 4]); line([[1, -1], [-9, 9]], col.sodium, 1.2, [6, 4]);
+    line([[-1, -1], [9, 9]], col.sodium, 1.2 * u, [6 * u, 4 * u]); line([[1, -1], [-9, 9]], col.sodium, 1.2 * u, [6 * u, 4 * u]);
     // sweeping "now" lines: lab (horizontal) and moving frame (tilted), same proper rate
     const tn = sweep.current - 0.4;
-    line([[-6, tn], [6, tn]], col.ink, 1, [1, 3]);
-    { const d = inv(-12, tn), e = inv(12, tn); line([[d.x, d.t], [e.x, e.t]], col.cobalt, 1, [1, 3]); }
+    line([[-6, tn], [6, tn]], col.ink, 1 * u, [1 * u, 3 * u]);
+    { const d = inv(-12, tn), e = inv(12, tn); line([[d.x, d.t], [e.x, e.t]], col.cobalt, 1 * u, [1 * u, 3 * u]); }
     // twins
     if (p.twins) {
       const v = p.tripBeta, T = 2 * S * 0.9;
-      line([[0, 0], [0, T]], col.ink2, 2);
-      line([[0, 0], [(v * T) / 2, T / 2], [0, T]], col.verdigris, 2);
+      line([[0, 0], [0, T]], col.ink2, 2 * u);
+      line([[0, 0], [(v * T) / 2, T / 2], [0, T]], col.verdigris, 2 * u);
       gx.fillStyle = col.ink2;
-      for (let y = 1; y <= T; y++) { const [X, Y] = toS(0, y); gx.beginPath(); gx.arc(X, Y, 2.6, 0, Math.PI * 2); gx.fill(); }
+      for (let y = 1; y <= T; y++) { const [X, Y] = toS(0, y); gx.beginPath(); gx.arc(X, Y, 2.6 * u, 0, Math.PI * 2); gx.fill(); }
       const gt = Math.sqrt(1 - v * v);
       gx.fillStyle = col.verdigris;
-      for (let tau = 1; tau <= T * gt; tau++) { const t = tau / gt; const x = t <= T / 2 ? v * t : v * (T - t); const [X, Y] = toS(x, t); gx.beginPath(); gx.arc(X, Y, 3.2, 0, Math.PI * 2); gx.fill(); }
+      for (let tau = 1; tau <= T * gt; tau++) { const t = tau / gt; const x = t <= T / 2 ? v * t : v * (T - t); const [X, Y] = toS(x, t); gx.beginPath(); gx.arc(X, Y, 3.2 * u, 0, Math.PI * 2); gx.fill(); }
     }
     gx.restore();
     // events
     evs.forEach((e, i) => {
       const [X, Y] = toS(e.x, e.t);
-      gx.fillStyle = col.ink; gx.beginPath(); gx.arc(X, Y, 6, 0, Math.PI * 2); gx.fill();
-      gx.fillStyle = col.ground; gx.font = `600 10px ${col.ui}`; gx.textAlign = 'center'; gx.textBaseline = 'middle'; gx.fillText(e.name, X, Y + 0.5);
+      gx.fillStyle = col.ink; gx.beginPath(); gx.arc(X, Y, 6 * u, 0, Math.PI * 2); gx.fill();
+      gx.fillStyle = col.ground; gx.font = `600 ${(10 * u).toFixed(1)}px ${col.ui}`; gx.textAlign = 'center'; gx.textBaseline = 'middle'; gx.fillText(e.name, X, Y + 0.5);
       // its time in the moving frame: dashed line of constant t' through it
       const e2 = boost(b, e.x, e.t);
       const d = inv(-12, e2.t), f = inv(12, e2.t);

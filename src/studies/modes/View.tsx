@@ -5,7 +5,7 @@ import { useBox, sizeCanvas } from '../../ui/bits';
 import { StudyLayout } from '../../ui/StudyLayout';
 import { Readouts } from '../../ui/controls';
 import { useSim, useOnReset, useTicker, useExport } from '../../ui/run';
-import { themeColors, glowDot } from '../../ui/stage';
+import { themeColors, glowDot, stageUnit } from '../../ui/stage';
 import { Plot } from '../../ui/Plot';
 import { Trace } from '../../lib/ring';
 import { fix } from '../../lib/format';
@@ -47,7 +47,7 @@ export default function ModesView({ p, meta }: ViewProps) {
     // Lengths scale with the stage. The amplitude was capped at a flat 150 px,
     // so on a 948 px canvas the string vibrated inside a narrow band with most
     // of the stage empty; the cap now grows with the canvas too.
-    const u = Math.max(1, Math.min(2.2, Math.min(box.w / 640, box.h / 560)));
+    const u = stageUnit(box);
     const x0 = 60 * u, x1 = box.w - 60 * u, cy = box.h * 0.47, A = Math.min(box.h * 0.3, 150 * u);
     const X = (i: number) => x0 + ((i + 1) / (N + 1)) * (x1 - x0);
     // long exposure: the string's shape over the last few seconds, oldest faintest (each one a computed state)
