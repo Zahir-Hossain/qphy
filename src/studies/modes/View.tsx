@@ -44,22 +44,26 @@ export default function ModesView({ p, meta }: ViewProps) {
     const col = themeColors(cv.current!);
     g.clearRect(0, 0, box.w, box.h);
     const x = sys.x(t.current);
-    const x0 = 60, x1 = box.w - 60, cy = box.h * 0.47, A = Math.min(box.h * 0.27, 150);
+    // Lengths scale with the stage. The amplitude was capped at a flat 150 px,
+    // so on a 948 px canvas the string vibrated inside a narrow band with most
+    // of the stage empty; the cap now grows with the canvas too.
+    const u = Math.max(1, Math.min(2.2, Math.min(box.w / 640, box.h / 560)));
+    const x0 = 60 * u, x1 = box.w - 60 * u, cy = box.h * 0.47, A = Math.min(box.h * 0.3, 150 * u);
     const X = (i: number) => x0 + ((i + 1) / (N + 1)) * (x1 - x0);
     // long exposure: the string's shape over the last few seconds, oldest faintest (each one a computed state)
     const H = hist.current; H.push(x.slice()); if (H.length > 90) H.shift();
     g.save(); if (col.dark) g.globalCompositeOperation = 'lighter';
-    g.strokeStyle = col.sodium; g.lineWidth = 1.2;
+    g.strokeStyle = col.sodium; g.lineWidth = 1.2 * u;
     H.forEach((xs, j) => { g.globalAlpha = 0.012 + 0.11 * (j / H.length) ** 2; g.beginPath(); g.moveTo(x0, cy); for (let i = 0; i < N; i++) g.lineTo(X(i), cy - xs[i] * A); g.lineTo(x1, cy); g.stroke(); });
     g.restore();
-    g.fillStyle = col.ink2; g.fillRect(x0 - 6, cy - 40, 6, 80); g.fillRect(x1, cy - 40, 6, 80);
-    g.strokeStyle = col.ink; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x0, cy);
+    g.fillStyle = col.ink2; g.fillRect(x0 - 6 * u, cy - 40 * u, 6 * u, 80 * u); g.fillRect(x1, cy - 40 * u, 6 * u, 80 * u);
+    g.strokeStyle = col.ink; g.lineWidth = 1.6 * u; g.beginPath(); g.moveTo(x0, cy);
     for (let i = 0; i < N; i++) g.lineTo(X(i), cy - x[i] * A);
     g.lineTo(x1, cy); g.stroke();
-    g.strokeStyle = col.rule; g.setLineDash([2, 4]); g.beginPath(); g.moveTo(x0, cy); g.lineTo(x1, cy); g.stroke(); g.setLineDash([]);
-    for (let i = 0; i < N; i++) glowDot(g, X(i), cy - x[i] * A, N > 20 ? 4 : 8, i === 0 ? col.sodium : i === N - 1 ? col.cobalt : col.ink, col.dark, 2.5);
-    g.font = `12px ${col.ui}`; g.fillStyle = col.ink2; g.textAlign = 'left';
-    if (!col.quiet) g.fillText(`t = ${fix(t.current, 2)} s. Displacement drawn across the string; amber first bead, blue last.`, 20, 70);
+    g.strokeStyle = col.rule; g.lineWidth = u; g.setLineDash([2 * u, 4 * u]); g.beginPath(); g.moveTo(x0, cy); g.lineTo(x1, cy); g.stroke(); g.setLineDash([]);
+    for (let i = 0; i < N; i++) glowDot(g, X(i), cy - x[i] * A, (N > 20 ? 4 : 8) * u, i === 0 ? col.sodium : i === N - 1 ? col.cobalt : col.ink, col.dark, 2.5 * u);
+    g.font = `${(12 * u).toFixed(1)}px ${col.ui}`; g.fillStyle = col.ink2; g.textAlign = 'left';
+    if (!col.quiet) g.fillText(`t = ${fix(t.current, 2)} s. Displacement drawn across the string; amber first bead, blue last.`, 20 * u, 70 * u);
   }
 
   const E = sys.modeEnergy();

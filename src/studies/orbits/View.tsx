@@ -114,8 +114,11 @@ export default function OrbitsView({ p, set, meta }: ViewProps) {
     const colr = (i: number) => css.getPropertyValue(COLORS[i % COLORS.length]).trim();
     g.clearRect(0, 0, box.w, box.h);
     const { toS } = wm;
+    // Lengths scale with the stage: at fixed pixel sizes a two-body system was
+    // two 5 px dots joined by a 1.8 px thread on a 1068 by 948 canvas.
+    const u = Math.max(1, Math.min(2.2, Math.min(box.w / 640, box.h / 560)));
     // faint reference rings at round distances
-    g.strokeStyle = col.rule; g.lineWidth = 1;
+    g.strokeStyle = col.rule; g.lineWidth = u;
     const ringStep = half > 10 ? 5 : half > 3 ? 1 : half > 1.2 ? 0.5 : 0.25;
     const [cx, cy] = toS(0, 0);
     if (!col.quiet) for (let r = ringStep; r < half * 1.5; r += ringStep) { g.beginPath(); g.arc(cx, cy, r * wm.kx, 0, Math.PI * 2); g.stroke(); }
@@ -125,7 +128,7 @@ export default function OrbitsView({ p, set, meta }: ViewProps) {
       const el = keplerElements(init[0], init[1]);
       if (el.bound) {
         const M = init[0].m + init[1].m;
-        g.save(); g.setLineDash([5, 5]); g.lineWidth = 1.2;
+        g.save(); g.setLineDash([5 * u, 5 * u]); g.lineWidth = 1.2 * u;
         for (const [k, f] of [[1, init[0].m / M], [0, -init[1].m / M]] as const) {
           g.strokeStyle = colr(k);
           g.globalAlpha = 0.7;
@@ -145,11 +148,11 @@ export default function OrbitsView({ p, set, meta }: ViewProps) {
     trails.current.forEach((tr, i) => {
       const pts = new Float32Array(tr.length);
       for (let k = 0; k < tr.length; k += 2) { const [X, Y] = toS(tr[k], tr[k + 1]); pts[k] = X; pts[k + 1] = Y; }
-      glowTrail(g, pts, colr(i), { width: 1.8, glow: col.dark, segments: 32 });
+      glowTrail(g, pts, colr(i), { width: 1.8 * u, glow: col.dark, segments: 32 });
     });
     g.globalAlpha = 1;
     if (shTrail.current.length > 4) {
-      g.strokeStyle = col.ink; g.globalAlpha = 0.45; g.setLineDash([3, 3]); g.lineWidth = 1.2;
+      g.strokeStyle = col.ink; g.globalAlpha = 0.45; g.setLineDash([3 * u, 3 * u]); g.lineWidth = 1.2 * u;
       g.beginPath();
       const t = shTrail.current;
       for (let k = 0; k < t.length; k += 2) { const [X, Y] = toS(t[k], t[k + 1]); if (k === 0) g.moveTo(X, Y); else g.lineTo(X, Y); }
@@ -159,28 +162,28 @@ export default function OrbitsView({ p, set, meta }: ViewProps) {
     const atStart = s.t === 0;
     s.b.forEach((q, i) => {
       const [X, Y] = toS(q.x, q.y);
-      const r = Math.max(3, Math.min(11, 4 + 2.4 * Math.log10(q.m / 1e-6 + 1)));
-      glowDot(g, X, Y, r, colr(i), col.dark, q.m > 0.05 ? 5 : 3);
-      if (sel === i) { g.strokeStyle = col.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(X, Y, r + 4, 0, Math.PI * 2); g.stroke(); }
+      const r = Math.max(3, Math.min(11, 4 + 2.4 * Math.log10(q.m / 1e-6 + 1))) * u;
+      glowDot(g, X, Y, r, colr(i), col.dark, (q.m > 0.05 ? 5 : 3) * u);
+      if (sel === i) { g.strokeStyle = col.ink; g.lineWidth = 1.5 * u; g.beginPath(); g.arc(X, Y, r + 4 * u, 0, Math.PI * 2); g.stroke(); }
       if (atStart) {
         const [VX, VY] = toS(q.x + q.vx * vscale, q.y + q.vy * vscale);
-        if (Math.hypot(VX - X, VY - Y) > 4) {
-          g.strokeStyle = col.ink2; g.fillStyle = col.ink2; g.lineWidth = 1.3;
-          arrow(g, X, Y, VX, VY, 7);
-          g.strokeStyle = col.ink; g.beginPath(); g.arc(VX, VY, 5, 0, Math.PI * 2); g.stroke();
+        if (Math.hypot(VX - X, VY - Y) > 4 * u) {
+          g.strokeStyle = col.ink2; g.fillStyle = col.ink2; g.lineWidth = 1.3 * u;
+          arrow(g, X, Y, VX, VY, 7 * u);
+          g.strokeStyle = col.ink; g.beginPath(); g.arc(VX, VY, 5 * u, 0, Math.PI * 2); g.stroke();
         }
       }
-      g.fillStyle = col.ink2; g.font = `11px ${col.ui}`; g.textAlign = 'left';
-      g.fillText(String(i + 1), X + r + 4, Y - r - 2);
+      g.fillStyle = col.ink2; g.font = `${(11 * u).toFixed(1)}px ${col.ui}`; g.textAlign = 'left';
+      g.fillText(String(i + 1), X + r + 4 * u, Y - r - 2 * u);
     });
     // centre of mass
     const [mx, my] = s.com();
     const [MX, MY] = toS(mx, my);
-    g.strokeStyle = col.ink3; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(MX - 5, MY); g.lineTo(MX + 5, MY); g.moveTo(MX, MY - 5); g.lineTo(MX, MY + 5); g.stroke();
-    drawScaleBar(g, 18, box.h - 16, wm.kx, ringStep, `${ringStep} AU`, col.ink2, col.ui);
-    g.fillStyle = col.ink2; g.textAlign = 'right'; g.font = `12px ${col.ui}`;
-    g.fillText(`t = ${fix(s.t, 3)} yr`, box.w - 18, box.h - 16);
+    g.strokeStyle = col.ink3; g.lineWidth = u;
+    g.beginPath(); g.moveTo(MX - 5 * u, MY); g.lineTo(MX + 5 * u, MY); g.moveTo(MX, MY - 5 * u); g.lineTo(MX, MY + 5 * u); g.stroke();
+    drawScaleBar(g, 18 * u, box.h - 16 * u, wm.kx, ringStep, `${ringStep} AU`, col.ink2, col.ui);
+    g.fillStyle = col.ink2; g.textAlign = 'right'; g.font = `${(12 * u).toFixed(1)}px ${col.ui}`;
+    g.fillText(`t = ${fix(s.t, 3)} yr`, box.w - 18 * u, box.h - 16 * u);
   }
 
   // ---- editing initial conditions by dragging ----
