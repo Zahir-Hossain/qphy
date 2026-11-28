@@ -7,7 +7,7 @@ const { chromium } = require(process.env.PW || 'playwright');
 const ids = process.argv[2].split(',');
 const out = process.argv[3] || '/tmp/posters';
 const WAIT = { 'fluid': 40000, 'turing': 30000, 'quantum-slits': 170000, 'drum': 9000, 'ising': 15000, 'gas': 25000, 'kuramoto': 20000, 'black-hole': 45000, 'maxwell': 25000, 'ct-scan': 15000, 'decay': 12000, 'cosmology': 30000, 'double-pendulum': 14000, 'lorenz': 18000, 'orbits': 12000, 'heat': 12000 };
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-accelerated-2d-canvas'] });
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-accelerated-2d-canvas'] });
 for (const id of ids) {
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
   await page.addInitScript(() => { window.__phyMaxScale = 1; });
