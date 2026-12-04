@@ -51,7 +51,26 @@ The name is written **QPhy**. It was renamed from `phy` on 4 December 2026 becau
 
 Every study has presets, guided investigations (question, what to try, what to observe, what it means), live readouts that compare measurement with theory, a CSV export with metadata, shareable links that encode the full setup, undo and redo, and saved setups. The model card for each study is one click away: equations, symbols, assumptions, method, how it is checked, limits, references. The full set is in [docs/MODELS.md](docs/MODELS.md).
 
-Screenshots (headless Chromium, software WebGL): [thin films](docs/screenshots/thin-film.png), [drum mode (3, 2)](docs/screenshots/drum-mode-3-2.png), [Q-switched laser](docs/screenshots/laser-q-switch.png), [ripple tank](docs/screenshots/ripple-tank.png), [black hole](docs/screenshots/black-hole.png).
+### Screenshots
+
+Every frame below is a real render of the running simulation, captured in headless Chromium with
+software WebGL. Nothing is mocked up or retouched, and each was checked to be a genuine frame
+rather than a blank canvas before being committed.
+
+![Turing patterns: how a leopard gets its spots](docs/screenshots/turing-patterns.png)
+
+*Gray–Scott reaction–diffusion. The pattern is not drawn; it grows from two chemicals reacting and
+spreading at different speeds.*
+
+| | | |
+|---|---|---|
+| [Thin films](docs/screenshots/thin-film.png) | [Drum mode (3, 2)](docs/screenshots/drum-mode-3-2.png) | [Q-switched laser](docs/screenshots/laser-q-switch.png) |
+| [Ripple tank](docs/screenshots/ripple-tank.png) | [Black hole](docs/screenshots/black-hole.png) | [Orbits](docs/screenshots/orbits.png) |
+| [Hydrogen orbitals](docs/screenshots/hydrogen-3d.png) | [Maxwell's equations](docs/screenshots/maxwell-waves.png) | [The Lorenz attractor](docs/screenshots/lorenz-attractor.png) |
+| [Ising magnet at criticality](docs/screenshots/ising-critical.png) | [Spacetime and simultaneity](docs/screenshots/relativity-lightcone.png) | [Electric fields](docs/screenshots/electric-field.png) |
+| [Electrons through two slits](docs/screenshots/quantum-slits.png) | [The expanding universe](docs/screenshots/cosmology.png) | [The home page](docs/screenshots/home.png) |
+
+16 of the 30 studies are pictured. The rest are in the running application.
 
 ## Run it
 
