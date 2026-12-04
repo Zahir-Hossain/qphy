@@ -2,6 +2,27 @@
   "name": "qphy",
   "version": "0.2.0",
   "description": "QPhy: an interactive physics laboratory with real solvers, instruments and stated models",
+  "keywords": [
+    "physics",
+    "simulation",
+    "interactive",
+    "education",
+    "webgl",
+    "data-visualization",
+    "science",
+    "numerical-methods",
+    "physics-simulation",
+    "scientific-computing"
+  ],
+  "homepage": "https://zahir-hossain.github.io/qphy/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zahir-Hossain/qphy.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Zahir-Hossain/qphy/issues"
+  },
+  "author": "A. S. M. Jahir Hossain",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
