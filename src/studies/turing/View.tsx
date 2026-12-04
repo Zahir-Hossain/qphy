@@ -110,7 +110,7 @@ export default function TuringView({ p, set, meta }: ViewProps) {
   };
 
   useExport(() => (stats.current.length < 2 ? null : {
-    filename: `phy-turing-${Date.now()}.csv`,
+    filename: `qphy-turing-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, rates: `F = ${p.F}, k = ${p.k}`, setup: 'Pearson 1993: 256², L = 2.5, Du = 2e-5, Dv = 1e-5, Δt = 1, periodic', exported: new Date().toISOString() },
       [{ name: 't' }, { name: 'mean_v' }, { name: 'fraction_v_above_0.2' }], stats.current.rows()),
   }));

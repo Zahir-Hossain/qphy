@@ -104,7 +104,7 @@ function NotFound({ what }: { what: string }) {
   return (
     <div className="page">
       <SiteHeader />
-      <article className="branch-body"><h1>No such {what}</h1><p className="lede">The link may be from an older version of phy. <a href="#/">Return to the atlas</a>.</p></article>
+      <article className="branch-body"><h1>No such {what}</h1><p className="lede">The link may be from an older version of QPhy. <a href="#/">Return to the atlas</a>.</p></article>
     </div>
   );
 }

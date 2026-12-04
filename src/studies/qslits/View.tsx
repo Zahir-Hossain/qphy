@@ -172,7 +172,7 @@ export default function QSlitsView({ p, meta }: ViewProps) {
   const spacing = (lam * Lsc) / p.d;
 
   useExport(() => ({
-    filename: `phy-quantum-slits-${Date.now()}.csv`,
+    filename: `qphy-quantum-slits-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, units: 'nm, fs, eV', barrier: `${p.slits}, a=${p.a} nm, d=${p.d} nm`, electron: `E0=${p.E0} eV, λ=${fix(lam, 4)} nm`, screen: `x = ${XS} nm`, detections: String(dots.current.length / 2), note: 'P = normalised arrival probability density; detections are samples from it', exported: new Date().toISOString() },
       [{ name: 'y', unit: 'nm' }, { name: 'P', unit: '1/nm' }], Array.from(ys, (y, j) => [y, density[j]])),
   }));

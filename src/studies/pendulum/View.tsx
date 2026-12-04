@@ -158,7 +158,7 @@ export default function PendulumView({ p, set, meta }: ViewProps) {
   const T0 = 2 * Math.PI * Math.sqrt(p.L1 / p.g);
 
   useExport(() => (H.length < 2 ? null : {
-    filename: `phy-pendulum-${Date.now()}.csv`,
+    filename: `qphy-pendulum-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, system: p.kind, parameters: JSON.stringify(P), start_deg: `${p.t1}, ${p.t2}`, method: 'RK4, Δt = 0.5 ms', exported: new Date().toISOString() },
       [{ name: 't', unit: 's' }, { name: dbl ? 'theta2' : 'theta', unit: 'rad' }, { name: dbl ? 'omega2' : 'omega', unit: 'rad/s' }, { name: 'K', unit: 'J' }, { name: 'U', unit: 'J' }, { name: 'E', unit: 'J' }, { name: 'shadow_sep' }], H.rows()),
   }));

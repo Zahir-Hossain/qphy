@@ -124,7 +124,7 @@ export default function HeatView({ p, set, meta }: ViewProps) {
   const dTot = s ? (s.total() - total0.current) / (GW * GH) : 0;
 
   useExport(() => (probeT.current.length < 2 ? null : {
-    filename: `phy-heat-${Date.now()}.csv`,
+    filename: `qphy-heat-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, material: `${MATERIALS[p.material].name}, α = ${alpha} m²/s`, edges: p.edge === 'fixed' ? `held at ${p.Tedge} °C` : 'insulated', probe_m: `${fix(p.probe.x, 4)}, ${fix(p.probe.y, 4)}`, method: `FTCS, Δx = 1.25 mm, Δt = ${fmt(s?.dt ?? 0, 3)} s`, exported: new Date().toISOString() },
       [{ name: 't', unit: 's' }, { name: 'T_probe', unit: '°C' }], probeT.current.rows()),
   }));

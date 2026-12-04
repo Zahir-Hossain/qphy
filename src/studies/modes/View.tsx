@@ -73,7 +73,7 @@ export default function ModesView({ p, meta }: ViewProps) {
   const beat = N === 2 ? (2 * Math.PI) / Math.abs(sys.w[1] - sys.w[0]) : NaN;
 
   useExport(() => (tr.current.length < 2 ? null : {
-    filename: `phy-modes-${Date.now()}.csv`,
+    filename: `qphy-modes-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, chain: `N=${N}, k=${p.k} N/m, anchors=${p.kEnd} N/m, m=1 kg`, start: p.start, frequencies_rad_s: sys.w.map((w) => fix(w, 6)).join(' '), exported: new Date().toISOString() }, [{ name: 't', unit: 's' }, { name: 'x_first' }, { name: 'x_last' }], tr.current.rows()),
   }));
 

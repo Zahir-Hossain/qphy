@@ -114,7 +114,7 @@ export default function QubitsView({ p, set, meta }: ViewProps) {
   const sh = prog.current.shots, tot = prog.current.done;
 
   useExport(() => (tot === 0 ? null : {
-    filename: `phy-qubits-${Date.now()}.csv`,
+    filename: `qphy-qubits-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, circuit: ops.map((o) => `${o.g}(${o.q}${o.th !== undefined ? ',' + fix(o.th, 4) : ''})`).join(' '), shots: String(tot), exported: new Date().toISOString() },
       [{ name: 'outcome_AB' }, { name: 'count' }, { name: 'born_probability' }], LABELS.map((_, i) => [i, sh[i], probs(runCircuit(ops))[i]])),
   }));

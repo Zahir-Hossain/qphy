@@ -100,7 +100,7 @@ export default function LorenzView({ p, meta }: ViewProps) {
   const rhoH = hopfRho(p as any);
 
   useExport(() => (T.length < 2 ? null : {
-    filename: `phy-lorenz-${Date.now()}.csv`,
+    filename: `qphy-lorenz-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, parameters: `σ=${p.sigma}, ρ=${p.rho}, β=${p.beta}`, start: p.rho > 24.74 ? `a point on the attractor (reached from (1,1,1) after 30 time units), and the same point offset by ${p.delta} in x` : `(1,1,1) and (1+${p.delta},1,1)`, method: 'RK4, Δt = 0.002', exported: new Date().toISOString() }, [{ name: 't' }, { name: 'x1' }, { name: 'x2' }, { name: 'separation' }], T.rows()),
   }));
 

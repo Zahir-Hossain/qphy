@@ -44,7 +44,7 @@ function Shell({ meta, initial, View }: { meta: StudyMeta; initial: Values; View
   const say = (s: string) => { setToast(s); clearTimeout(toastT.current); toastT.current = window.setTimeout(() => setToast(null), 2600); };
 
   useEffect(() => {
-    document.title = `${meta.title} · phy`;
+    document.title = `${meta.title} · QPhy`;
     document.documentElement.dataset.theme = meta.theme;
     return () => { document.documentElement.dataset.theme = 'paper'; };
   }, [meta]);

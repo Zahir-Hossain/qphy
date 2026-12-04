@@ -101,7 +101,7 @@ export default function CTView({ p, meta }: ViewProps) {
   const xs = Array.from({ length: NI }, (_, i) => (2 * (i + 0.5)) / NI - 1);
 
   useExport(() => (!S.k ? null : {
-    filename: `phy-ct-${Date.now()}.csv`,
+    filename: `qphy-ct-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, scan: `${S.k} of ${p.angles} angles, ${ND} detector bins`, filter: p.filter, photons_per_ray: p.photons, profile: `image row ${row}`, exported: new Date().toISOString() },
       [{ name: 'x' }, { name: 'phantom' }, { name: 'reconstruction' }], xs.map((x, i) => [x, truth[row * NI + i], recon[row * NI + i]])),
   }));

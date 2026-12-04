@@ -182,7 +182,7 @@ export default function ChargedView({ p, meta }: ViewProps) {
   const lossCone = (Math.asin(Math.sqrt(1 / 5)) * 180) / Math.PI;
 
   useExport(() => (H.length < 2 ? null : {
-    filename: `phy-charged-${Date.now()}.csv`,
+    filename: `qphy-charged-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, particle: sp.name, field: `${p.config}, B0 = ${p.B} T, E = ${p.E} kV/m`, start: `v = ${fmt(v0, 4)} m/s, pitch = ${p.pitch}°`, units: 'time in gyro-periods, positions in units of the initial Larmor radius', larmor_radius_m: fmt(rL, 5), exported: new Date().toISOString() },
       [{ name: 't', unit: 'Tc' }, { name: 'dK_over_K0' }, { name: 'x', unit: 'rL' }, { name: 'y', unit: 'rL' }, { name: 'z', unit: 'rL' }, { name: 'mu_over_mu0' }], H.rows()),
   }));

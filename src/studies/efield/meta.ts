@@ -62,7 +62,7 @@ export const efield: StudyMeta = {
     },
   ],
   model: {
-    summary: 'Electrostatics of point charges in vacuum. The charges live in three-dimensional space and phy shows the plane that contains them, so this is Coulomb’s inverse-square law, not the logarithmic potential of infinite line charges. Charges are softened over a length ε so that values stay finite at the charge itself.',
+    summary: 'Electrostatics of point charges in vacuum. The charges live in three-dimensional space and QPhy shows the plane that contains them, so this is Coulomb’s inverse-square law, not the logarithmic potential of infinite line charges. Charges are softened over a length ε so that values stay finite at the charge itself.',
     equations: [
       { tex: '\\phi(\\mathbf r)=\\sum_i\\frac{k\\,q_i}{\\sqrt{|\\mathbf r-\\mathbf r_i|^2+\\varepsilon^2}}', label: 'Softened Coulomb potential, k = 1/4πε₀' },
       { tex: '\\mathbf E=-\\nabla\\phi=\\sum_i\\frac{k\\,q_i\\,(\\mathbf r-\\mathbf r_i)}{(|\\mathbf r-\\mathbf r_i|^2+\\varepsilon^2)^{3/2}}', label: 'Field derived from the same potential, so E = −∇φ holds exactly' },

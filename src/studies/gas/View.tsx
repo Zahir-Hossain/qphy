@@ -104,7 +104,7 @@ export default function GasView({ p, meta }: ViewProps) {
   const fmb = Float64Array.from(vx, (v) => mb2d(v, Tref));
 
   useExport(() => (H.length < 2 ? null : {
-    filename: `phy-md-${Date.now()}.csv`,
+    filename: `qphy-md-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, units: 'reduced Lennard-Jones units (σ, ε, m, τ)', system: `N=${p.N}, ρ=${p.rho}, box ${fix(Lx, 2)}×${fix(Ly, 2)}`, ensemble: p.thermo === 'nvt' ? `Berendsen T0=${p.T}, τ_T=${TAU}` : 'NVE', exported: new Date().toISOString() },
       [{ name: 't', unit: 'τ' }, { name: 'T', unit: 'ε/kB' }, { name: 'P', unit: 'ε/σ²' }, { name: 'K_per_N', unit: 'ε' }, { name: 'U_per_N', unit: 'ε' }, { name: 'E_per_N', unit: 'ε' }], H.rows()),
   }));

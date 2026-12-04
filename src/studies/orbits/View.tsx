@@ -229,7 +229,7 @@ export default function OrbitsView({ p, set, meta }: ViewProps) {
   const dEmax = (() => { const v = D.values(0); let m = 0; for (const x of v) m = Math.max(m, Math.abs(x)); return m; })();
 
   useExport(() => (D.length < 2 ? null : {
-    filename: `phy-orbits-${Date.now()}.csv`,
+    filename: `qphy-orbits-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, units: 'AU, yr, solar masses; G = 4π²', integrator: `${p.order === '2' ? 'leapfrog' : 'Yoshida 4th order'}, Δt = ${p.dt} yr, ε = ${p.soft} AU`, initial_bodies: JSON.stringify(init), exported: new Date().toISOString() },
       [{ name: 't', unit: 'yr' }, { name: 'dE_over_E0' }, { name: 'dL_over_L0' }, { name: p.shadow ? 'shadow_separation' : 'r12', unit: 'AU' }], D.rows()),
   }));

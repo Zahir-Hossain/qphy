@@ -46,14 +46,14 @@ export const decay: StudyMeta = {
     },
   ],
   model: {
-    summary: 'Each nucleus decays independently with constant probability per unit time. phy runs the individual random events (Monte Carlo) and compares them with the exact solution of the decay equations (Bateman).',
+    summary: 'Each nucleus decays independently with constant probability per unit time. QPhy runs the individual random events (Monte Carlo) and compares them with the exact solution of the decay equations (Bateman).',
     equations: [
       { tex: '\\frac{dN_A}{dt}=-\\lambda_AN_A,\\qquad \\frac{dN_B}{dt}=\\lambda_AN_A-\\lambda_BN_B,\\qquad \\lambda=\\frac{\\ln2}{t_{1/2}}', label: 'Decay equations for a parent and a radioactive daughter' },
       { tex: 'N_B(t)=N_{A0}\\frac{\\lambda_A}{\\lambda_B-\\lambda_A}\\left(e^{-\\lambda_At}-e^{-\\lambda_Bt}\\right)', label: 'Bateman solution with no daughter at t = 0' },
       { tex: 'P(\\text{decay in }\\Delta t)=1-e^{-\\lambda\\Delta t}', label: 'Per-nucleus probability used by the Monte Carlo' },
     ],
     symbols: [['t_{1/2}', 'I-131: 8.0252 d; Mo-99: 65.976 h; Tc-99m: 6.0072 h; C-14: 5700 y']],
-    assumptions: ['Decay constants are fixed by the nucleus and unaffected by environment (true to high precision for these decays).', 'Mo-99 decays to Tc-99m with branching 0.876 in reality; phy routes every decay to Tc-99m for clarity and says so here.', 'Grandchildren (Tc-99, Xe-131, N-14) are treated as stable on these timescales.'],
+    assumptions: ['Decay constants are fixed by the nucleus and unaffected by environment (true to high precision for these decays).', 'Mo-99 decays to Tc-99m with branching 0.876 in reality; QPhy routes every decay to Tc-99m for clarity and says so here.', 'Grandchildren (Tc-99, Xe-131, N-14) are treated as stable on these timescales.'],
     method: ['Exact per-step decay probability $1-e^{-\\lambda\\Delta t}$ with a seeded random number generator, so runs are reproducible.', 'Half-life fit: least-squares line through ln N_A against time.'],
     validation: ['Mean of 200 Monte Carlo runs agrees with the Bateman solution within 3 standard errors (unit test).', 'Fitted half-life from 10 000 nuclei is within 3 % of the input (unit test).'],
     limits: ['Small samples deviate from the exponential: that is physics, not error.'],

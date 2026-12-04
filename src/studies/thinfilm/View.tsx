@@ -140,7 +140,7 @@ export default function ThinFilmView({ p, set, meta }: ViewProps) {
   const Ymir = ns * (NH / NL) ** (2 * p.pairs), Rpeak = ((1 - Ymir) / (1 + Ymir)) ** 2, bw = ((4 * p.l0) / Math.PI) * Math.asin((NH - NL) / (NH + NL));
 
   useExport(() => ({
-    filename: `phy-thin-film-${Date.now()}.csv`,
+    filename: `qphy-thin-film-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, structure: p.kind, probe: geo.mirror ? `local angle ${fix((probeTheta * 180) / Math.PI, 1)}°, λ₀ = ${p.l0} nm, N = ${p.pairs}` : `d = ${fix(d, 1)} nm, n₁ = ${n1}, θ = ${p.theta}°`, exported: new Date().toISOString() },
       [{ name: 'lambda', unit: 'nm' }, { name: 'R_s' }, { name: 'R_p' }, { name: 'R_unpolarised' }], LAMBDAS.map((l, i) => [l, Rs[i], Rp[i], R[i]])),
   }));

@@ -1,10 +1,12 @@
-# phy
+# QPhy
 
 An interactive physics laboratory that runs in the browser: 30 studies across 47 branches of physics, each driven by a real solver, measured with instruments you can export, and documented with the equations, method, checks and limits behind it.
 
-phy is Product 4 of the Scientific Open-Source Studio (working name PhysicsGarden). Version 0.2.0. Private; not deployed.
+QPhy is Product 4 of the Scientific Open-Source Studio. Version 0.2.0. Private; not deployed.
 
-![The phy home page: a live, computed universe](docs/screenshots/home.png)
+The name is written **QPhy**. It was renamed from `phy` on 4 December 2026 because that name belongs to an established open-source tool: [`phy`](https://github.com/cortex-lab/phy), the manual-curation GUI for electrophysiology spike sorting, which is published on PyPI and unrelated to this project.
+
+![The QPhy home page: a live, computed universe](docs/screenshots/home.png)
 
 ## What is in it
 
@@ -124,4 +126,4 @@ Built by A. S. M. Jahir Hossain with substantial AI assistance (Claude, by Anthr
 
 ## Licences
 
-phy is released under the MIT licence (see [LICENSE](LICENSE)). It bundles Syne, Newsreader and IBM Plex Sans (SIL Open Font License 1.1) through Fontsource, and uses KaTeX and React (MIT).
+QPhy is released under the MIT licence (see [LICENSE](LICENSE)). It bundles Syne, Newsreader and IBM Plex Sans (SIL Open Font License 1.1) through Fontsource, and uses KaTeX and React (MIT).

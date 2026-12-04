@@ -8,7 +8,7 @@ export function About() {
       <SiteHeader />
       <article className="branch-body">
         <p className="kicker"><a href="#/">Atlas</a> <span aria-hidden>/</span> About</p>
-        <h1>How phy works</h1>
+        <h1>How QPhy works</h1>
         <p className="lede">Every study is a stated model, solved by a stated method, with instruments that read the live state. If a number appears on screen, its meaning, units and origin are written down.</p>
         <div className="branch-grid">
           <section>
@@ -51,7 +51,7 @@ export function About() {
         </section>
         <section>
           <h2>Honest about authorship</h2>
-          <p className="note">phy was designed and directed by its founder and built with AI assistance. Code, physics and tests are open for review. Where a model is a simplification, the study says so; where a result is a prediction rather than a measurement, the interface labels it.</p>
+          <p className="note">QPhy was designed and directed by its founder and built with AI assistance. Code, physics and tests are open for review. Where a model is a simplification, the study says so; where a result is a prediction rather than a measurement, the interface labels it.</p>
         </section>
       </article>
       <SiteFoot />

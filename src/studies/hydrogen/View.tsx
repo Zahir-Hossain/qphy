@@ -106,7 +106,7 @@ export default function HydrogenView({ p, meta }: ViewProps) {
   const lam = p.up > p.low ? lineNm(p.low, p.up) : NaN;
 
   useExport(() => ({
-    filename: `phy-hydrogen-${n}${SPD[l]}-${Date.now()}.csv`,
+    filename: `qphy-hydrogen-${n}${SPD[l]}-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, orbital: `n=${n}, l=${l}, m=${m}`, quantity: 'radial probability density r²R² (units 1/a0)', exported: new Date().toISOString() }, [{ name: 'r', unit: 'a0' }, { name: 'P' }], radialPlot.rs.map((r, i) => [r, radialPlot.P[i]])),
   }));
 

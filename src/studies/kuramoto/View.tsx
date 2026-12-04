@@ -135,9 +135,9 @@ export default function KuramotoView({ p, meta }: ViewProps) {
   const rMean = (() => { const v = tr.current.values(); if (v.length < 100) return NaN; let s = 0; for (let i = Math.floor(v.length / 2); i < v.length; i++) s += v[i]; return s / (v.length - Math.floor(v.length / 2)); })();
 
   useExport(() => (sw.pts.length ? {
-    filename: `phy-kuramoto-sweep-${Date.now()}.csv`,
+    filename: `qphy-kuramoto-sweep-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, population: `N=${p.N}, Lorentzian γ=${p.gamma} rad/s`, method: 'RK4 Δt=0.02 s; r averaged over 30–60 s at each K', exported: new Date().toISOString() }, [{ name: 'K', unit: 'rad/s' }, { name: 'r_measured' }, { name: 'r_theory' }], sw.pts.map((q) => [q.K, q.r, q.K > 2 * p.gamma ? Math.sqrt(1 - (2 * p.gamma) / q.K) : 0])),
-  } : tr.current.length > 2 ? { filename: `phy-kuramoto-${Date.now()}.csv`, csv: buildCSV({ study: meta.title, K: String(p.K), exported: new Date().toISOString() }, [{ name: 't', unit: 's' }, { name: 'r' }], tr.current.rows()) } : null));
+  } : tr.current.length > 2 ? { filename: `qphy-kuramoto-${Date.now()}.csv`, csv: buildCSV({ study: meta.title, K: String(p.K), exported: new Date().toISOString() }, [{ name: 't', unit: 's' }, { name: 'r' }], tr.current.rows()) } : null));
 
   return (
     <StudyLayout

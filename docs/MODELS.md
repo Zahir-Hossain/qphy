@@ -1,4 +1,4 @@
-# phy: models, methods and limits
+# QPhy: models, methods and limits
 
 Generated from the model cards in the source (`src/studies/*/meta.ts`). 30 studies.
 
@@ -119,7 +119,7 @@ Fraunhofer (far-field) diffraction of a coherent plane wave by N identical, long
 
 - Scalar light, normal incidence, fully coherent illumination across all slits (an ideal plane wave).
 - Slits are long compared with their width, so the pattern varies only across the slits.
-- Far field: the Fresnel number of the aperture is small. When it is not, phy shows a warning instead of drawing a near-field pattern it does not compute.
+- Far field: the Fresnel number of the aperture is small. When it is not, QPhy shows a warning instead of drawing a near-field pattern it does not compute.
 - White light is modelled as an equal-energy spectrum from 380 to 780 nm; each wavelength is incoherent with the others, so intensities add.
 
 ### Method
@@ -267,7 +267,7 @@ One electron in a plane, described by its complex wavefunction ψ(x, y, t), pass
 
 - Schrödinger equation with hard walls: $i\hbar\partial_t\psi=-\frac{\hbar^2}{2m_e}\nabla^2\psi+V\psi,\qquad \psi=0\ \text{inside walls}$
 - Visscher’s staggered scheme for ψ = R + iI: $R^{n+1}=R^n+\tfrac{\Delta t}{\hbar}HI^{n+\frac12},\qquad I^{n+\frac32}=I^{n+\frac12}-\tfrac{\Delta t}{\hbar}HR^{n+1}$
-- Stability bound; phy uses 75 % of it: $\Delta t\le\frac{2\hbar}{E_\text{max}},\quad E_\text{max}=\frac{8\hbar^2}{2m_e\Delta x^2}$
+- Stability bound; QPhy uses 75 % of it: $\Delta t\le\frac{2\hbar}{E_\text{max}},\quad E_\text{max}=\frac{8\hbar^2}{2m_e\Delta x^2}$
 - Arrival probability at the screen line x = xₛ, accumulated over the run: $P(y)\propto\int|\psi(x_s,y,t)|^2\,dt$
 
 ### Symbols
@@ -587,7 +587,7 @@ Thermal radiation from an ideal blackbody: Planck’s law for spectral radiance 
 
 Branches: Electromagnetism, Mathematical physics. Computation: CPU.
 
-Electrostatics of point charges in vacuum. The charges live in three-dimensional space and phy shows the plane that contains them, so this is Coulomb’s inverse-square law, not the logarithmic potential of infinite line charges. Charges are softened over a length ε so that values stay finite at the charge itself.
+Electrostatics of point charges in vacuum. The charges live in three-dimensional space and QPhy shows the plane that contains them, so this is Coulomb’s inverse-square law, not the logarithmic potential of infinite line charges. Charges are softened over a length ε so that values stay finite at the charge itself.
 
 ### Equations
 
@@ -1207,7 +1207,7 @@ N phase oscillators, each with its own natural frequency drawn from a Lorentzian
 
 Branches: Nuclear physics, Medical physics, Statistical mechanics. Computation: CPU.
 
-Each nucleus decays independently with constant probability per unit time. phy runs the individual random events (Monte Carlo) and compares them with the exact solution of the decay equations (Bateman).
+Each nucleus decays independently with constant probability per unit time. QPhy runs the individual random events (Monte Carlo) and compares them with the exact solution of the decay equations (Bateman).
 
 ### Equations
 
@@ -1222,7 +1222,7 @@ Each nucleus decays independently with constant probability per unit time. phy r
 ### Assumptions
 
 - Decay constants are fixed by the nucleus and unaffected by environment (true to high precision for these decays).
-- Mo-99 decays to Tc-99m with branching 0.876 in reality; phy routes every decay to Tc-99m for clarity and says so here.
+- Mo-99 decays to Tc-99m with branching 0.876 in reality; QPhy routes every decay to Tc-99m for clarity and says so here.
 - Grandchildren (Tc-99, Xe-131, N-14) are treated as stable on these timescales.
 
 ### Method

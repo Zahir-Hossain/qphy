@@ -122,7 +122,7 @@ export default function IsingView({ p, meta }: ViewProps) {
   const onsT = Array.from({ length: 121 }, (_, i) => 1 + i * 0.025);
 
   useExport(() => (trace.current.length < 2 ? null : {
-    filename: `phy-ising-${Date.now()}.csv`,
+    filename: `qphy-ising-${Date.now()}.csv`,
     csv: p.sweep
       ? buildCSV({ study: meta.title, experiment: 'slow cooling 4 → 1 in steps of 0.05; 50 burn-in + 100 measured sweeps per temperature', lattice: `${L}², ${p.algo}`, exported: new Date().toISOString() },
         [{ name: 'T', unit: 'J/kB' }, { name: 'mean_abs_m' }, { name: 'onsager_m' }], curve.current.T.map((T, i) => [T, curve.current.m[i], onsagerM(T)]))

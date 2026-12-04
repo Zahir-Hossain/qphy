@@ -21,7 +21,7 @@
 //
 // The audit also checks itself, because it is possible for every route to pass
 // while measuring nothing. A study id that does not exist falls through to the
-// home page instead of erroring (phy's routing has no 404), so a renamed study
+// home page instead of erroring (QPhy's routing has no 404), so a renamed study
 // silently turns its route into a second audit of the home page: with
 // '/#/s/blackhole' and '/#/s/resonanceTYPO' in the list below, this script
 // reported 12 of 12 PASS and exited 0 while four of the twelve checks never
@@ -108,7 +108,7 @@ const WIDTHS = [1440, 390];
 // PW_CHANNEL=chrome reuses an installed Chrome instead of Playwright's bundled build.
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined, headless: !process.argv.includes('--open'), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
-// A real phy page has dozens of measurable text nodes; the sparsest, a study
+// A real QPhy page has dozens of measurable text nodes; the sparsest, a study
 // at 390px, has about 19. Anything near zero means the page did not render.
 const MIN_EXAMINED = 8;
 const EXPECTED_CHECKS = PAGES.length * WIDTHS.length;
@@ -132,7 +132,7 @@ for (const [label, route] of PAGES) {
     const broken = [];
     if (examined < MIN_EXAMINED) broken.push(`only ${examined} text nodes measured (expected at least ${MIN_EXAMINED}); the page probably did not render`);
     if (!h1.trim()) broken.push('no h1 on the page');
-    if (route.startsWith('/#/s/') && !title.includes(' · phy')) broken.push(`a study page sets its own title, but the title is ${JSON.stringify(title)}; this study id probably does not exist and the route fell through to the home page`);
+    if (route.startsWith('/#/s/') && !title.includes(' · QPhy')) broken.push(`a study page sets its own title, but the title is ${JSON.stringify(title)}; this study id probably does not exist and the route fell through to the home page`);
     if (route !== '/' && homeH1 !== null && h1 === homeH1) broken.push(`this route rendered the home page (same h1 as '/'), so it is not auditing ${label}`);
 
     const seen = new Set();

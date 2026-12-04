@@ -18,7 +18,7 @@ export function onsagerU(T: number) {
 
 /**
  * xoshiro128** (Blackman & Vigna 2018), seeded through splitmix32, 32-bit output.
- * Seedable so that every Monte Carlo run in phy is reproducible.
+ * Seedable so that every Monte Carlo run in QPhy is reproducible.
  */
 export class RNG {
   private s = new Uint32Array(4);

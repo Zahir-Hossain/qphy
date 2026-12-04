@@ -43,7 +43,7 @@ export function Search({ dark = false }: { dark?: boolean }) {
     <div className={`search ${dark ? 'dark' : ''}`} role="search">
       <I.search />
       <input
-        ref={ref} value={q} placeholder="Search studies, branches, ideas" aria-label="Search phy"
+        ref={ref} value={q} placeholder="Search studies, branches, ideas" aria-label="Search QPhy"
         onChange={(e) => { setQ(e.target.value); setOpen(true); setK(0); }}
         onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => {

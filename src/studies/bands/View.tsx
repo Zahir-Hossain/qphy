@@ -68,7 +68,7 @@ export default function BandsView({ p, meta }: ViewProps) {
   const gap1 = bands.length > 1 ? bands[1][0] - bands[0][1] : NaN;
 
   useExport(() => ({
-    filename: `phy-bands-${Date.now()}.csv`,
+    filename: `qphy-bands-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, lattice: `V0=${p.V0} eV, w=${p.w} nm, b=${p.b} nm, a=${fix(a, 3)} nm`, exported: new Date().toISOString() }, [{ name: 'band' }, { name: 'E_bottom', unit: 'eV' }, { name: 'E_top', unit: 'eV' }], bands.map(([lo, hi], i) => [i + 1, lo, hi])),
   }));
 

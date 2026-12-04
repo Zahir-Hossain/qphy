@@ -52,7 +52,7 @@ export const qslits: StudyMeta = {
     equations: [
       { tex: 'i\\hbar\\partial_t\\psi=-\\frac{\\hbar^2}{2m_e}\\nabla^2\\psi+V\\psi,\\qquad \\psi=0\\ \\text{inside walls}', label: 'Schrödinger equation with hard walls' },
       { tex: 'R^{n+1}=R^n+\\tfrac{\\Delta t}{\\hbar}HI^{n+\\frac12},\\qquad I^{n+\\frac32}=I^{n+\\frac12}-\\tfrac{\\Delta t}{\\hbar}HR^{n+1}', label: 'Visscher’s staggered scheme for ψ = R + iI' },
-      { tex: '\\Delta t\\le\\frac{2\\hbar}{E_\\text{max}},\\quad E_\\text{max}=\\frac{8\\hbar^2}{2m_e\\Delta x^2}', label: 'Stability bound; phy uses 75 % of it' },
+      { tex: '\\Delta t\\le\\frac{2\\hbar}{E_\\text{max}},\\quad E_\\text{max}=\\frac{8\\hbar^2}{2m_e\\Delta x^2}', label: 'Stability bound; QPhy uses 75 % of it' },
       { tex: 'P(y)\\propto\\int|\\psi(x_s,y,t)|^2\\,dt', label: 'Arrival probability at the screen line x = xₛ, accumulated over the run' },
     ],
     symbols: [['\\Delta x', '0.05 nm (512 × 384 grid, 25.6 × 19.2 nm)'], ['\\lambda', 'de Broglie wavelength, 0.5 to 1.4 nm']],

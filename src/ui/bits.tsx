@@ -79,9 +79,9 @@ export function Mark({ size = 22 }: { size?: number }) {
 
 export function Wordmark() {
   return (
-    <a href="#/" className="wordmark" aria-label="phy, home">
+    <a href="#/" className="wordmark" aria-label="QPhy, home">
       <Mark />
-      <span>phy</span>
+      <span>QPhy</span>
     </a>
   );
 }

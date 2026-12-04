@@ -247,7 +247,7 @@ export default function RippleView({ p, set, meta }: ViewProps) {
   useExport(() => {
     if (t.length < 2) return null;
     return {
-      filename: `phy-ripple-probe-${Date.now()}.csv`,
+      filename: `qphy-ripple-probe-${Date.now()}.csv`,
       csv: buildCSV({
         study: meta.title, model: 'u_tt + σu_t = c²∇²u + s, leapfrog, 512×320 cells, Δx = 0.625 mm, Δt = 1.25 ms',
         quantity: 'surface displacement u at the probe (arbitrary units; the equation is linear)',

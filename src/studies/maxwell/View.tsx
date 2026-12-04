@@ -120,7 +120,7 @@ export default function MaxwellView({ p, meta }: ViewProps) {
   const tc = n1 > n2 ? (Math.asin(n2 / n1) * 180) / Math.PI : NaN;
 
   useExport(() => (probe.current.length < 2 ? null : {
-    filename: `phy-maxwell-${Date.now()}.csv`,
+    filename: `qphy-maxwell-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, scene: p.scene, light: `λ0 = ${p.lambda} µm, angle = ${p.angle}°`, material: `n = ${p.n}`, method: 'Yee FDTD TMz, Δx = 40 nm, S = 0.5', quantity: 'Ez at the probe (arbitrary units: linear in the source)', exported: new Date().toISOString() },
       [{ name: 't', unit: 'fs' }, { name: 'Ez', unit: 'a.u.' }], probe.current.rows()),
   }));

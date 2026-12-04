@@ -1,5 +1,5 @@
 // Heat equation ∂T/∂t = α∇²T on a rectangular plate, explicit FTCS finite differences.
-// Stable when r = αΔt/Δx² ≤ 1/4 in two dimensions; phy uses r = 0.24.
+// Stable when r = αΔt/Δx² ≤ 1/4 in two dimensions; QPhy uses r = 0.24.
 // Insulated edges: zero normal gradient (mirror ghost cells), which conserves ΣT exactly.
 // Fixed edges: Dirichlet at T_edge. Cells flagged as held keep their temperature (heaters, coolers).
 

@@ -303,7 +303,7 @@ export default function EFieldView({ p, set, meta }: ViewProps) {
   const phLim = clip(prof.ph), exLim = clip(prof.exs);
 
   useExport(() => ({
-    filename: `phy-efield-${Date.now()}.csv`,
+    filename: `qphy-efield-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, model: `softened Coulomb, ε = ${p.eps} mm`, charges_nC_m: JSON.stringify(p.charges), line: `y = ${fix(p.probe.y, 4)} m`, exported: new Date().toISOString() },
       [{ name: 'x', unit: 'cm' }, { name: 'phi', unit: 'V' }, { name: 'Ex', unit: 'V/m' }], Array.from(prof.xs, (x, i) => [x, prof.ph[i], prof.exs[i]])),
   }));

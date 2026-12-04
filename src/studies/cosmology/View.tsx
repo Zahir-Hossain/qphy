@@ -140,7 +140,7 @@ export default function CosmologyView({ p, meta }: ViewProps) {
   const aCurve = useMemo(() => ({ t: hist.ts, a: hist.as }), [hist]);
 
   useExport(() => ({
-    filename: `phy-cosmology-${Date.now()}.csv`,
+    filename: `qphy-cosmology-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, parameters: `H0=${p.H0}, Ωm=${p.Om}, ΩΛ=${p.OL}, Ωr=${p.Or}, Ωk=${fix(Ok(c), 5)}`, age_Gyr: fix(t0, 4), exported: new Date().toISOString() }, [{ name: 't', unit: 'Gyr' }, { name: 'a' }], aCurve.t.map((t, i) => [t, aCurve.a[i]])),
   }));
 

@@ -154,7 +154,7 @@ export default function DrumView({ p, set, meta }: ViewProps) {
   };
 
   useExport(() => ({
-    filename: `phy-drum-${Date.now()}.csv`,
+    filename: `qphy-drum-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, excitation: single ? `mode (${p.m}, ${p.n})` : `strike at r = ${hit[0]} a, θ = ${hit[1]} rad, mallet width ${p.w} a`, fundamental_Hz: String(p.f01), exported: new Date().toISOString() },
       [{ name: 'm' }, { name: 'n' }, { name: 'parity' }, { name: 'j_mn' }, { name: 'f/f01' }, { name: 'frequency', unit: 'Hz' }, { name: 'energy_fraction' }],
       MODES.map((md, k) => [md.m, md.n, md.parity === 'c' ? 1 : 0, md.j, md.j / J01, (p.f01 * md.j) / J01, energy[k]])),

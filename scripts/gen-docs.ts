@@ -5,7 +5,7 @@ import { STUDIES } from '../src/studies/registry';
 import { BRANCH_BY_ID, BRANCHES } from '../src/atlas/branches';
 import { THREADS } from '../src/atlas/threads';
 
-const md: string[] = ['# phy: models, methods and limits', '', `Generated from the model cards in the source (\`src/studies/*/meta.ts\`). ${STUDIES.length} studies.`, '', 'Every study states its model, how it is solved, how it is checked, and where it stops being right. Inline maths uses LaTeX.', ''];
+const md: string[] = ['# QPhy: models, methods and limits', '', `Generated from the model cards in the source (\`src/studies/*/meta.ts\`). ${STUDIES.length} studies.`, '', 'Every study states its model, how it is solved, how it is checked, and where it stops being right. Inline maths uses LaTeX.', ''];
 md.push('## Contents', '', ...STUDIES.map((s) => `- [${s.title}](#${s.id}) (${BRANCH_BY_ID[s.branches[0]].name}; ${s.compute})`), '');
 for (const s of STUDIES) {
   const m = s.model;
@@ -16,7 +16,7 @@ for (const s of STUDIES) {
 }
 writeFileSync('docs/MODELS.md', md.join('\n'));
 
-const v: string[] = ['# phy: validation results', ''];
+const v: string[] = ['# QPhy: validation results', ''];
 if (existsSync('docs/.vitest.json')) {
   const j = JSON.parse(readFileSync('docs/.vitest.json', 'utf8'));
   const when = new Date(j.startTime).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';

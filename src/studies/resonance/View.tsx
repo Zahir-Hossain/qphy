@@ -150,12 +150,12 @@ export default function ResonanceView({ p, meta }: ViewProps) {
   const lastPt = sw.pts[sw.pts.length - 1];
 
   useExport(() => (sw.pts.length ? {
-    filename: `phy-resonance-sweep-${Date.now()}.csv`,
+    filename: `qphy-resonance-sweep-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, oscillator: `m=${p.m} kg, k=${p.k} N/m, ζ=${p.zeta}, F0=${p.F0} N`, method: 'lock-in projection over whole periods after 8 decay times', exported: new Date().toISOString() },
       [{ name: 'f', unit: 'Hz' }, { name: 'A_measured', unit: 'm' }, { name: 'phase_measured', unit: 'deg' }, { name: 'A_theory', unit: 'm' }, { name: 'phase_theory', unit: 'deg' }],
       sw.pts.map((q) => { const t = steady({ m: p.m, k: p.k, c, F0: p.F0, w: 2 * Math.PI * q.f }); return [q.f, q.A, (q.d * 180) / Math.PI, t.A, (t.delta * 180) / Math.PI]; })),
   } : tr.current.length > 2 ? {
-    filename: `phy-oscillator-${Date.now()}.csv`,
+    filename: `qphy-oscillator-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, oscillator: `m=${p.m} kg, k=${p.k} N/m, ζ=${p.zeta}, F0=${p.F0} N, f=${p.f} Hz`, exported: new Date().toISOString() }, [{ name: 't', unit: 's' }, { name: 'x', unit: 'm' }, { name: 'F_over_k', unit: 'm' }], tr.current.rows()),
   } : null));
 

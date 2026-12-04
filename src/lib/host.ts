@@ -1,4 +1,4 @@
-// Optional host capabilities. phy runs as a plain static site; when it is hosted as a
+// Optional host capabilities. QPhy runs as a plain static site; when it is hosted as a
 // claude.ai artifact, a few extras light up (file saving, the plain-language bench).
 // Every feature degrades to a working default when the host is absent.
 
@@ -53,7 +53,7 @@ export async function saveText(filename: string, text: string, mime = 'text/csv'
   return 'saved';
 }
 
-/** CSV with commented metadata lines so the numbers keep their meaning outside phy. */
+/** CSV with commented metadata lines so the numbers keep their meaning outside QPhy. */
 export function buildCSV(meta: Record<string, string>, columns: { name: string; unit?: string }[], rows: ArrayLike<number>[]) {
   const lines: string[] = [];
   for (const [k, v] of Object.entries(meta)) lines.push(`# ${k}: ${v.replace(/\n/g, ' ')}`);

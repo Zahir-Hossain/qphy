@@ -1,4 +1,4 @@
-// Two-qubit state-vector simulator. Basis order |q1 q0⟩: index = 2·q1 + q0... phy labels
+// Two-qubit state-vector simulator. Basis order |q1 q0⟩: index = 2·q1 + q0... QPhy labels
 // qubits A (index bit 1) and B (index bit 0), so the amplitudes are |AB⟩ = |00⟩, |01⟩, |10⟩, |11⟩.
 
 export type C = [number, number];

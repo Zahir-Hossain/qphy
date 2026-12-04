@@ -72,7 +72,7 @@ export const diffraction: StudyMeta = {
     assumptions: [
       'Scalar light, normal incidence, fully coherent illumination across all slits (an ideal plane wave).',
       'Slits are long compared with their width, so the pattern varies only across the slits.',
-      'Far field: the Fresnel number of the aperture is small. When it is not, phy shows a warning instead of drawing a near-field pattern it does not compute.',
+      'Far field: the Fresnel number of the aperture is small. When it is not, QPhy shows a warning instead of drawing a near-field pattern it does not compute.',
       'White light is modelled as an equal-energy spectrum from 380 to 780 nm; each wavelength is incoherent with the others, so intensities add.',
     ],
     method: [

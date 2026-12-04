@@ -54,7 +54,7 @@ export default function BlackbodyView({ p, meta }: ViewProps) {
   const vis = useMemo(() => [380, 450, 500, 550, 600, 650, 700].map((l) => ({ x: l, color: rgbCss(wavelengthRGB(l)) })), []);
 
   useExport(() => ({
-    filename: `phy-blackbody-${Math.round(p.T)}K-${Date.now()}.csv`,
+    filename: `qphy-blackbody-${Math.round(p.T)}K-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, temperature_K: String(p.T), quantity: 'spectral radiance per unit wavelength', exported: new Date().toISOString() },
       [{ name: 'lambda', unit: 'nm' }, { name: 'B_planck', unit: 'kW sr⁻¹ m⁻² nm⁻¹' }, { name: 'B_rayleigh_jeans', unit: 'kW sr⁻¹ m⁻² nm⁻¹' }], curves.ls.map((l, i) => [l, curves.b1[i], curves.rj[i]])),
   }));

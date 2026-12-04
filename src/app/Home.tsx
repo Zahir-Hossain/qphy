@@ -16,7 +16,7 @@ export function SiteHeader({ over = false }: { over?: boolean }) {
       <Search />
       <nav aria-label="Site">
         <a href="#/" onClick={(e) => { if (location.hash === '' || location.hash === '#/') { e.preventDefault(); document.getElementById('atlas')?.scrollIntoView({ behavior: 'smooth' }); } }}>Atlas</a>
-        <a href="#/about">How phy works</a>
+        <a href="#/about">How QPhy works</a>
       </nav>
     </header>
   );
@@ -25,8 +25,8 @@ export function SiteHeader({ over = false }: { over?: boolean }) {
 export function SiteFoot() {
   return (
     <footer className="site-foot">
-      <p>phy is open source under the MIT licence. It was built with AI assistance and is checked by automated tests; every study states its model, its checks and its limits.</p>
-      <p><a href="#/about">How phy works</a></p>
+      <p>QPhy is open source under the MIT licence. It was built with AI assistance and is checked by automated tests; every study states its model, its checks and its limits.</p>
+      <p><a href="#/about">How QPhy works</a></p>
     </footer>
   );
 }

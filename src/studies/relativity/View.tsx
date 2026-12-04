@@ -114,7 +114,7 @@ export default function RelativityView({ p, set, meta }: ViewProps) {
   const T = 2 * S * 0.9;
 
   useExport(() => ({
-    filename: `phy-spacetime-${Date.now()}.csv`,
+    filename: `qphy-spacetime-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, units: 'years and light-years (c = 1)', frame_beta: String(b), exported: new Date().toISOString() }, [{ name: 'event' }, { name: 'x' }, { name: 't' }, { name: 'x_prime' }, { name: 't_prime' }],
       evs.map((e, i) => { const q = boost(b, e.x, e.t); return [i, e.x, e.t, q.x, q.t]; })),
   }));

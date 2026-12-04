@@ -142,7 +142,7 @@ export default function LaserView({ p, meta }: ViewProps) {
   const li = useMemo(() => { const rs: number[] = [], ph: number[] = []; for (let i = 0; i <= 200; i++) { const r = (i / 200) * 10; rs.push(r); ph.push(steady({ r, kappa, beta: p.beta }).phi); } return { rs, ph }; }, [kappa, p.beta]);
 
   useExport(() => ({
-    filename: `phy-laser-${p.run}-${Date.now()}.csv`,
+    filename: `qphy-laser-${p.run}-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, laser: p.kind, tau: `${k.tau} µs`, tau_c: `${k.tauc} ns`, kappa: fix(kappa, 1), pump_ratio: String(p.r), beta: String(p.beta), experiment: p.run, exported: new Date().toISOString() },
       [{ name: 't', unit: tUnit }, { name: 'inversion_n' }, { name: 'photons_Phi' }], Array.from(sim.s, (s, i) => [s * tu, sim.n[i], sim.phi[i]])),
   }));

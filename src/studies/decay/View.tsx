@@ -80,7 +80,7 @@ export default function DecayView({ p, meta }: ViewProps) {
   const fitHalf = fitHalfLife(H.times(), H.values(0));
 
   useExport(() => (H.length < 2 ? null : {
-    filename: `phy-decay-${Date.now()}.csv`,
+    filename: `qphy-decay-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, chain: `${ch.A}${ch.B ? ' → ' + ch.B : ''}`, half_lives: `${ch.hA}${ch.B ? ', ' + ch.hB : ''} ${ch.unit}`, nuclei: String(N), seed: String(p.seed), exported: new Date().toISOString() },
       [{ name: 't', unit: ch.unit }, { name: 'N_parent' }, { name: 'N_daughter' }, { name: 'decay_rate', unit: `1/${ch.unit}` }], H.rows()),
   }));

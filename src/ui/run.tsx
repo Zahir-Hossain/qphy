@@ -93,7 +93,7 @@ export function useSim(opts: { step: (n: number) => void; draw: () => void; perF
         ref.current.draw();
       } catch (e) {
         // keep the loop alive through a transient error (for example a zero-size canvas), but report it
-        if (failures++ < 3) console.error('phy simulation frame failed:', e);
+        if (failures++ < 3) console.error('QPhy simulation frame failed:', e);
       }
       raf = requestAnimationFrame(loop);
     };

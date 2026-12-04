@@ -171,7 +171,7 @@ export default function WavepacketView({ p, meta }: ViewProps) {
   const sigmaFree = p.sigma * Math.sqrt(1 + ((2 * ALPHA * s.t) / (0.6582119569 * 2 * p.sigma * p.sigma)) ** 2);
 
   useExport(() => (H.length < 2 ? null : {
-    filename: `phy-wavepacket-${Date.now()}.csv`,
+    filename: `qphy-wavepacket-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, units: 'nm, fs, eV; electron', potential: `${p.pot} V0=${p.V0} eV width=${p.w} nm`, packet: `x0=${p.x0} nm, sigma=${p.sigma} nm, E0=${p.E0} eV`, method: 'Crank–Nicolson, 2048 points, Δt = 0.02 fs', predicted_T: fmt(predicted, 5), exported: new Date().toISOString() },
       [{ name: 't', unit: 'fs' }, { name: 'P_reflected' }, { name: 'P_inside' }, { name: 'P_transmitted' }, { name: 'numerical_error' }], H.rows()),
   }));

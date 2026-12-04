@@ -159,7 +159,7 @@ export default function DiffractionView({ p, set, meta }: ViewProps) {
   const F = fresnelNumber(D, lamC * 1e-9, f.L);
 
   useExport(() => ({
-    filename: `phy-diffraction-${Date.now()}.csv`,
+    filename: `qphy-diffraction-${Date.now()}.csv`,
     csv: buildCSV({
       study: meta.title, model: 'Fraunhofer N-slit: I/I1(0) = sinc²(β)·[sin(Nα)/sin(α)]²',
       setup: `N=${f.N}, a=${f.a} µm, d=${f.d} µm, L=${f.L} m, light=${f.source} ${f.source === 'white' ? '380–780 nm equal energy' : f.source === 'two' ? `${f.lambda} & ${f.lambda2} nm` : `${f.lambda} nm`}`,

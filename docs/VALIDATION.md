@@ -1,4 +1,4 @@
-# phy: validation results
+# QPhy: validation results
 
 Unit tests (Vitest, Node v22.23.4), run 2026-11-03 13:58 UTC: **99 passed, 0 failed, 0 skipped**, of 99.
 

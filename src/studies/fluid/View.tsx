@@ -119,7 +119,7 @@ export default function FluidView({ p, meta }: ViewProps) {
   const Re = p.nu > 0 ? (p.U * p.D) / p.nu : Infinity;
 
   useExport(() => (probe.current.length < 2 ? null : {
-    filename: `phy-fluid-${Date.now()}.csv`,
+    filename: `qphy-fluid-${Date.now()}.csv`,
     csv: buildCSV({ study: meta.title, setup: `${p.obstacle}, D = ${p.D} H, U = ${p.U} H/s, ν = ${p.nu} H²/s`, probe: 'vertical velocity at x = 0.9 H, y = 0.5 H', method: 'stable fluids 256×128', exported: new Date().toISOString() }, [{ name: 't', unit: 's' }, { name: 'v_y', unit: 'H/s' }], probe.current.rows()),
   }));
 
