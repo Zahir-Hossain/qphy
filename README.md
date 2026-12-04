@@ -72,6 +72,24 @@ spreading at different speeds.*
 
 16 of the 30 studies are pictured. The rest are in the running application.
 
+## How it compares
+
+QPhy is not the first interactive physics laboratory in a browser and does not claim to be.
+[PhET](https://phet.colorado.edu/) has twenty years, a university and a Nobel laureate behind it,
+and is better than QPhy at reach, pedagogy and breadth. [myPhysicsLab](https://www.myphysicslab.com/)
+is Apache 2.0, shows how its mathematics is derived, and is the closest thing to a direct
+counterpart. [oPhysics](https://ophysics.com) is a generous teacher-made collection built in
+GeoGebra.
+
+What QPhy does that those do not, at this scope: **it treats the model as part of the product.**
+Every study carries a card stating its equations, assumptions, numerical method, how the
+implementation was checked, its limits and its references. Every GPU solver has a CPU twin with a
+published residual. Display choices are labelled as display choices. Readings carry real units and
+export with metadata.
+
+The full comparison, including what the other projects do better and what could not be verified, is
+in [docs/COMPETITORS.md](docs/COMPETITORS.md).
+
 ## Run it
 
 Requires Node 18 or later.
