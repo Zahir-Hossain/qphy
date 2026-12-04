@@ -2,7 +2,9 @@
 
 An interactive physics laboratory that runs in the browser: 30 studies across 47 branches of physics, each driven by a real solver, measured with instruments you can export, and documented with the equations, method, checks and limits behind it.
 
-QPhy is Product 4 of the Scientific Open-Source Studio. Version 0.2.0. Private; not deployed.
+**[Open the live site →](https://zahir-hossain.github.io/qphy/)**  ·  no install, no sign-up, nothing to download
+
+QPhy is Product 4 of the Scientific Open-Source Studio. Version 0.2.0.
 
 The name is written **QPhy**. It was renamed from `phy` on 4 December 2026 because that name belongs to an established open-source tool: [`phy`](https://github.com/cortex-lab/phy), the manual-curation GUI for electrophysiology spike sorting, which is published on PyPI and unrelated to this project.
 
