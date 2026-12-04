@@ -50,7 +50,11 @@ describe('wave equation (ripple tank)', () => {
     const at = (th: number) => { const i = Math.round(110 + R * Math.cos(th)), j = Math.round(110 + R * Math.sin(th)); return s.I[j * W + i]; };
     const node = Math.asin((0.5 * lam) / d), anti = Math.asin((1 * lam) / d); // angles from the bisector (x axis)
     expect(at(node) / at(anti)).toBeLessThan(0.25);
-  });
+    // A 220x220 grid stepped 1600 times takes about 5.5 s here, which sits on top of
+    // vitest's 5 s default. Measured on both vite 5 / vitest 2 and vite 8 / vitest 5:
+    // 5.4-5.7 s in isolation on either. The assertion is unchanged; only the budget
+    // is declared, so a slow runner cannot turn a passing simulation into a failure.
+  }, 30_000);
 });
 
 describe('Fraunhofer diffraction', () => {
