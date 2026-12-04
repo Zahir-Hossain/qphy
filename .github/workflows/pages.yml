@@ -1,11 +1,26 @@
-name: Deploy to GitHub Pages
+# Deploys the built site to GitHub Pages.
+#
+# This workflow is deliberately manual-only for now. It is committed ahead of time so
+# that publishing is a settings change rather than an engineering task, but if it ran
+# on every push before Pages is switched on, each push would show a failed deploy and
+# the repository would read as broken when it is not.
+#
+# To turn it on, once the repository is public:
+#   1. Settings -> Pages -> Build and deployment -> Source: GitHub Actions
+#   2. Run this workflow once from the Actions tab to confirm it deploys
+#   3. Add the `push` trigger below, so every merge to main republishes
+#
+# The site is served from a sub-path (e.g. /qphy/). vite.config.ts sets `base: './'`,
+# and the build was verified serving from a /qphy/ sub-path on 4 Dec 2026: wordmark
+# correct, deep links resolving, canvases rendering, zero console errors and zero
+# failed requests.
 
-# Manual only while the repository is private: GitHub Pages is not available
-# for private repositories on a free account. At release, make the repository
-# public, enable Pages (Settings > Pages > Source: GitHub Actions), and add
-# `push: branches: [main]` back here.
+name: pages
+
 on:
   workflow_dispatch:
+  # push:
+  #   branches: [main]
 
 permissions:
   contents: read
@@ -14,14 +29,11 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,12 +41,23 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build
-      - name: Disable Jekyll processing
-        run: touch dist/.nojekyll
+      - name: Type check, lint and test before publishing anything
+        run: |
+          npm run lint
+          npm run typecheck
+          npm test
+      - run: npx vite build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
