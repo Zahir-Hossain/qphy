@@ -1,4 +1,5 @@
-import { GPU, GLSL_HEAD, GLSL_BILERP, type Swap } from './gpu';
+import type { GPU } from './gpu';
+import { GLSL_HEAD, GLSL_BILERP, type Swap } from './gpu';
 import { MAPS } from '../lib/color';
 
 // Gray–Scott reaction–diffusion (Pearson 1993): periodic square of side 2.5, 256² cells,

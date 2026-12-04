@@ -1,4 +1,5 @@
-import { GPU, GLSL_HEAD, GLSL_BILERP, type Swap } from './gpu';
+import type { GPU } from './gpu';
+import { GLSL_HEAD, GLSL_BILERP, type Swap } from './gpu';
 import { MAPS, ramp } from '../lib/color';
 import { SRC_RADIUS, type WaveGrid, type WaveSource } from '../engines/wave2d';
 

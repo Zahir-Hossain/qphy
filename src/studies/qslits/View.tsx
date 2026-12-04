@@ -34,7 +34,7 @@ export function buildQ2(p: any): Q2Grid {
   return g;
 }
 
-export default function QSlitsView({ p, set, meta }: ViewProps) {
+export default function QSlitsView({ p, meta }: ViewProps) {
   const run = useRun();
   const [boxRef, box] = useBox<HTMLDivElement>();
   const glRef = useRef<HTMLCanvasElement>(null);

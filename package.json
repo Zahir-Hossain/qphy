@@ -9,7 +9,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "test:browser": "node scripts/browser-tests.mjs",
-    "test:contrast": "node scripts/contrast-audit.mjs"
+    "test:contrast": "node scripts/contrast-audit.mjs",
+    "lint": "eslint ."
   },
   "license": "MIT",
   "dependencies": {
@@ -21,11 +22,16 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/katex": "^0.16.8",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.14.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.1",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },

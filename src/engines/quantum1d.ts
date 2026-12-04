@@ -78,8 +78,8 @@ export class Schrodinger1D {
       const hd = 2 * (ALPHA / (dx * dx)) + V[i];
       // m = diag − l·c'_{i−1}, l = −i·off = (0, −off)
       const lr = 0, li = -off;
-      let mr = 1 + b * W[i] - (lr * prevCr - li * prevCi);
-      let mi = b * hd - (lr * prevCi + li * prevCr);
+      const mr = 1 + b * W[i] - (lr * prevCr - li * prevCi);
+      const mi = b * hd - (lr * prevCi + li * prevCr);
       const den = mr * mr + mi * mi;
       // c'_i = u / m, u = (0, −off)
       const ur = 0, ui = -off;

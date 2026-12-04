@@ -93,12 +93,12 @@ export default function DrumView({ p, set, meta }: ViewProps) {
       g.strokeStyle = col.dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)'; g.lineWidth = 0.5; g.stroke();
     }
     // rim
-    g.strokeStyle = col.ink; g.lineWidth = 2; g.beginPath(); for (let k = 0; k <= 96; k++) { const q = P(1, (2 * Math.PI * k) / 96, 0); k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.stroke();
+    g.strokeStyle = col.ink; g.lineWidth = 2; g.beginPath(); for (let k = 0; k <= 96; k++) { const q = P(1, (2 * Math.PI * k) / 96, 0); if (k) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); } g.stroke();
     // nodal lines of a single mode lie at z = 0
     if (single) {
       g.strokeStyle = col.ink; g.lineWidth = 1; g.setLineDash([3, 3]);
       const zs2 = besselZeros(p.m, p.n);
-      for (let i = 0; i < p.n - 1; i++) { const rr = zs2[i] / zs2[p.n - 1]; g.beginPath(); for (let k = 0; k <= 96; k++) { const q = P(rr, (2 * Math.PI * k) / 96, 0); k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.stroke(); }
+      for (let i = 0; i < p.n - 1; i++) { const rr = zs2[i] / zs2[p.n - 1]; g.beginPath(); for (let k = 0; k <= 96; k++) { const q = P(rr, (2 * Math.PI * k) / 96, 0); if (k) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); } g.stroke(); }
       for (let i = 0; i < p.m; i++) { const th = (Math.PI * (i + 0.5)) / p.m, a = P(1, th, 0), b = P(1, th + Math.PI, 0); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
       g.setLineDash([]);
     } else {

@@ -37,6 +37,9 @@ describe('circular membrane', () => {
     for (const [m, x, v] of [[0, 1, 0.7651976865579666], [1, 1, 0.4400505857449335], [0, 10, -0.2459357644513483], [2, 3, 0.4860912605858911], [5, 12.5, 0.03473769976223973]]) expect(Math.abs(besselJ(m, x) - v), `J${m}(${x})`).toBeLessThan(1e-13);
   });
   it('zeros of J_m match reference values (mpmath) to 10⁻¹²', () => {
+  // Solver reference values at full precision; the nearest double is what the solver
+  // actually produces, so the literal is kept rather than trimmed to round-trip.
+  // eslint-disable-next-line no-loss-of-precision
     const ref: [number, number[]][] = [[0, [2.404825557695773, 5.520078110286311, 8.653727912911012]], [1, [3.831705970207512, 7.015586669815619]], [2, [5.135622301840683]], [3, [6.380161895923984]]];
     for (const [m, zs] of ref) besselZeros(m, zs.length).forEach((z, i) => expect(Math.abs(z - zs[i]), `j${m},${i + 1}`).toBeLessThan(1e-12));
   });

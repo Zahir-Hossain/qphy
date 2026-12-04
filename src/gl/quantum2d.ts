@@ -1,4 +1,5 @@
-import { GPU, GLSL_HEAD, GLSL_BILERP, type Swap } from './gpu';
+import type { GPU } from './gpu';
+import { GLSL_HEAD, GLSL_BILERP, type Swap } from './gpu';
 import { MAPS } from '../lib/color';
 import { ALPHA, HBAR, type Q2Grid } from '../engines/quantum2d';
 

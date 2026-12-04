@@ -2,6 +2,12 @@
 // H in km/s/Mpc; times returned in Gyr, distances in Mpc.
 
 export const C_KMS = 299792.458;
+// The IAU megaparsec, written to its full defined precision. A double holds about
+// 16 significant digits and this has 17, so the nearest double is 1832 km lighter --
+// a relative error of 5.9e-17, below one ULP, and the Hubble time is unchanged to
+// twelve decimal places. Truncating the literal would make the source a less faithful
+// record of the constant actually intended, so the literal stays and the rule yields.
+// eslint-disable-next-line no-loss-of-precision
 export const MPC_KM = 3.0856775814913673e19;
 export const GYR_S = 3.15576e16;
 

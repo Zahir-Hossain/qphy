@@ -1,4 +1,5 @@
-import { GPU, GLSL_HEAD, GLSL_BILERP, type Target } from './gpu';
+import type { GPU } from './gpu';
+import { GLSL_HEAD, GLSL_BILERP, type Target } from './gpu';
 import { blackbodyLinear, linearToSrgb } from '../lib/color';
 
 // Per-pixel null geodesics in Schwarzschild spacetime (G = c = M = 1) with a thin,

@@ -17,7 +17,7 @@ const DOWN = hexToRgb('#2e4a86').map((v) => Math.round(v * 255));
 const BURN = 50;
 type Tool = 'look' | 'up' | 'down';
 
-export default function IsingView({ p, set, meta }: ViewProps) {
+export default function IsingView({ p, meta }: ViewProps) {
   const run = useRun();
   const [boxRef, box] = useBox<HTMLDivElement>();
   const cv = useRef<HTMLCanvasElement>(null);

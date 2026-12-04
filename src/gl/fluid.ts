@@ -1,4 +1,5 @@
-import { GPU, GLSL_HEAD, GLSL_BILERP, type Swap, type Target } from './gpu';
+import type { GPU } from './gpu';
+import { GLSL_HEAD, GLSL_BILERP, type Swap, type Target } from './gpu';
 import { MAPS } from '../lib/color';
 
 // Incompressible 2D flow, Stam's stable-fluids method on a MAC-free collocated grid:

@@ -31,7 +31,7 @@ function glowSprite(): HTMLCanvasElement {
   return c;
 }
 
-export default function KuramotoView({ p, set, meta }: ViewProps) {
+export default function KuramotoView({ p, meta }: ViewProps) {
   const run = useRun();
   const [boxRef, box] = useBox<HTMLDivElement>();
   const cv = useRef<HTMLCanvasElement>(null);

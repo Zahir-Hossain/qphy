@@ -95,6 +95,11 @@ describe('Lennard-Jones molecular dynamics', () => {
       const e = n * (Math.exp((-v0 * v0) / (2 * Tm)) - Math.exp((-v1 * v1) / (2 * Tm)));
       if (e > 5) { chi += (counts[b] - e) ** 2 / e; dof++; }
     }
+    // The 37.7 below is the p = 0.001 point of χ² for ~15 degrees of freedom, so it is
+    // only the right threshold while roughly that many bins actually contribute. dof was
+    // computed here and then discarded, which meant a run where few bins passed the e > 5
+    // cut would have been tested far more leniently with nobody the wiser. Measured: 16.
+    expect(dof).toBeGreaterThanOrEqual(14);
     // p = 0.001 point of χ² with ~15 degrees of freedom is 37.7; allow ×2 for residual correlation between snapshots
     expect(chi / 2).toBeLessThan(37.7);
     expect(mb2d(Math.sqrt(Tm), Tm)).toBeCloseTo(Math.exp(-0.5) / Math.sqrt(Tm), 12);
@@ -270,7 +275,7 @@ describe('Maxwell (Yee FDTD, CPU reference)', () => {
     }
     let prev = Math.atan2(im[y1], re[y1]), unwrapped = prev, sx = 0, sy = 0, sxx = 0, sxy = 0, m = 0;
     for (let y = y1; y <= y2; y++) {
-      let ph = Math.atan2(im[y], re[y]);
+      const ph = Math.atan2(im[y], re[y]);
       let d = ph - prev; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); unwrapped += d; prev = ph;
       sx += y; sy += unwrapped; sxx += y * y; sxy += y * unwrapped; m++;
     }
